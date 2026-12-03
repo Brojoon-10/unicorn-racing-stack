@@ -66,6 +66,10 @@
   <build_depend>std_srvs</build_depend>
   <build_depend>image_transport</build_depend>
   <build_depend>f110_msgs</build_depend>
+  <!-- in-repo packages found by find_package(catkin COMPONENTS ...); without these catkin build may configure perception first and fail -->
+  <depend>frenet_conversion</depend>
+  <depend>polygon_filter</depend>
+  <depend>grid_filter</depend>
 
   <build_export_depend>roscpp</build_export_depend>
   <build_export_depend>rospy</build_export_depend>
