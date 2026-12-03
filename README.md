@@ -11,7 +11,7 @@ f1tenth_gym 시뮬레이터에서 바로 돌리는 **시뮬 전용** 배포본�
 | | 대상 | 명령 |
 |---|---|---|
 | **A. conda** | Linux / macOS에 직접 설치 | `./setup_conda_sim.sh` |
-| **B. Docker** | 아무 Linux, Windows(WSL2) | `./setup_docker_sim.sh` |
+| **B. Docker** | Linux / Windows | VS Code에서 `Reopen in Container` |
 
 ## 설치
 
@@ -66,24 +66,45 @@ cbuild
 </details>
 
 <details>
-<summary><b>B. Docker 설치 (원클릭)</b></summary>
+<summary><b>B. Docker 설치 (VS Code Dev Container)</b></summary>
 
-**1. 클론** — Windows는 WSL2 Ubuntu **안에서** 클론합니다(`/mnt/c/...` 아래 말고).
+**0. 준비** — [VS Code](https://code.visualstudio.com/) +
+[Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) 확장, 그리고 Docker.
+- Windows: [Docker Desktop](https://www.docker.com/products/docker-desktop/) 설치 후 한 번 켜기, [Git](https://git-scm.com/download/win)
+- Linux: [Docker Engine](https://docs.docker.com/engine/install/)
+
+**1. 클론**
 
 ```bash
-mkdir -p ~/unicorn_ws/src && cd ~/unicorn_ws/src
 git clone --recursive -b sim_deploy_ros2 https://github.com/Brojoon-10/unicorn-racing-stack.git
-cd unicorn-racing-stack
 ```
 
-**2. 설치** — Docker가 없으면 설치하고(sudo), 이미지를 빌드하고, `unicorn-sim` 명령을 등록합니다.
-처음 빌드는 15~20분 걸립니다.
+**2. 컨테이너로 열기** — VS Code로 클론한 폴더를 열고 `F1` → `Dev Containers: Reopen in Container` →
+**UNICORN sim (Windows)** 또는 **UNICORN sim (Linux)** 선택.
+처음 한 번 이미지를 빌드합니다(15~20분). 이게 설치의 전부입니다.
+
+**3. 실행** — VS Code 터미널은 이미 컨테이너 안, `unicorn` 환경에 들어가 있습니다.
 
 ```bash
-./setup_docker_sim.sh            # --smoke 를 붙이면 끝나고 자동 테스트까지
+ros2 launch stack_master sim_race.launch.xml
 ```
 
-**3. 실행** — 새 터미널에서:
+- Windows: RViz 창이 Windows 화면에 바로 뜹니다 (X 서버 설치 필요 없음).
+- Linux: 화면을 켤 때마다 호스트 터미널에서 한 번 `xhost +local:` 을 실행해야 RViz 창이 뜹니다.
+- 소스가 컨테이너에 마운트되어 Python·launch·설정 수정은 바로 반영되고, C++을 고치면 `cbuild` 를 실행합니다.
+
+<details>
+<summary>VS Code 없이 (스크립트)</summary>
+
+이미지를 빌드하고 `unicorn-sim` 명령(아래 docker compose 명령의 줄임말)을 등록합니다.
+Docker가 없으면 설치도 합니다.
+
+```bash
+./setup_docker_sim.sh            # Linux   (--smoke 를 붙이면 끝나고 자동 테스트까지)
+setup_docker_sim.bat             # Windows (탐색기에서 더블클릭해도 됨, -Smoke 로 자동 테스트)
+```
+
+새 터미널(Windows는 새 cmd / PowerShell 창)에서:
 
 ```bash
 unicorn-sim                      # 시뮬 + 레이싱 스택 + RViz pitwall
@@ -93,30 +114,15 @@ unicorn-sim smoke                # 화면 없이 자동 테스트
 unicorn-sim build                # git pull 후 이미지 다시 빌드
 ```
 
-**Windows**: WSL2 + Ubuntu를 설치하고 위 과정을 WSL 안에서 합니다. RViz 창은 WSLg가 띄워 줍니다.
-
-<details>
-<summary>compose로 직접 실행</summary>
+같은 일을 docker compose로 직접 하려면 (Windows는 `-f .docker/docker-compose.windows.yml` 를 추가):
 
 ```bash
 docker compose -f .docker/docker-compose.yml build build        # 이미지 빌드
 docker compose -f .docker/docker-compose.yml run --rm smoke     # 자동 테스트
-xhost +local:                                                   # Linux X11, 세션마다 한 번
+xhost +local:                                                   # Linux, 세션마다 한 번
 docker compose -f .docker/docker-compose.yml run --rm sim       # 시뮬 실행 (MAP=f 로 맵 변경)
 docker compose -f .docker/docker-compose.yml run --rm shell     # 셸
 ```
-</details>
-
-<details>
-<summary>VS Code Dev Container</summary>
-
-같은 이미지를 개발 컨테이너로 엽니다. 소스가 마운트되어 Python·launch·설정 수정이 바로
-반영되고, C++을 고치면 `cbuild`를 실행합니다.
-
-1. VS Code에 **WSL**(Windows만), **Dev Containers** 확장 설치
-2. 클론한 폴더 열기 (Windows: WSL에 연결해서 열기)
-3. `Dev Containers: Reopen in Container` → **UNICORN sim (Docker image)** 선택
-4. 터미널에서 `ros2 launch stack_master sim_race.launch.xml`
 </details>
 </details>
 

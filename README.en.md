@@ -12,7 +12,7 @@ Pick one install path — both give you the same `unicorn` environment.
 | | for | command |
 |---|---|---|
 | **A. conda** | native Linux / macOS | `./setup_conda_sim.sh` |
-| **B. Docker** | any Linux, Windows (WSL2) | `./setup_docker_sim.sh` |
+| **B. Docker** | Linux / Windows | VS Code `Reopen in Container` |
 
 ## Install
 
@@ -67,24 +67,45 @@ cbuild
 </details>
 
 <details>
-<summary><b>B. Docker (one click)</b></summary>
+<summary><b>B. Docker (VS Code Dev Container)</b></summary>
 
-**1. clone** — on Windows, clone **inside** WSL2 Ubuntu (not under `/mnt/c/...`).
+**0. prerequisites** — [VS Code](https://code.visualstudio.com/) with the
+[Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension, and Docker:
+- Windows: install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and start it once, plus [Git](https://git-scm.com/download/win)
+- Linux: [Docker Engine](https://docs.docker.com/engine/install/)
+
+**1. clone**
 
 ```bash
-mkdir -p ~/unicorn_ws/src && cd ~/unicorn_ws/src
 git clone --recursive -b sim_deploy_ros2 https://github.com/Brojoon-10/unicorn-racing-stack.git
-cd unicorn-racing-stack
 ```
 
-**2. install** — installs Docker if missing (sudo), builds the image, registers the
-`unicorn-sim` command. The first build takes 15–20 min.
+**2. open in the container** — open the cloned folder in VS Code, `F1` →
+`Dev Containers: Reopen in Container` → **UNICORN sim (Windows)** or **UNICORN sim (Linux)**.
+The first time builds the image (15–20 min). That is the whole install.
+
+**3. run** — the VS Code terminal is already inside the container, in the `unicorn` env.
 
 ```bash
-./setup_docker_sim.sh            # add --smoke to run the automated test at the end
+ros2 launch stack_master sim_race.launch.xml
 ```
 
-**3. run** — in a new shell:
+- Windows: the RViz window opens on the Windows desktop (no X server to install).
+- Linux: run `xhost +local:` once per login in a host terminal so RViz can open.
+- The source is mounted into the container: Python / launch / config edits are live; run `cbuild` after C++ changes.
+
+<details>
+<summary>without VS Code (scripts)</summary>
+
+Builds the image and registers the `unicorn-sim` command (short for the docker compose
+commands below). Installs Docker too if it is missing.
+
+```bash
+./setup_docker_sim.sh            # Linux   (add --smoke to run the automated test at the end)
+setup_docker_sim.bat             # Windows (or double-click it in Explorer; -Smoke for the test)
+```
+
+In a new shell (Windows: a new cmd / PowerShell window):
 
 ```bash
 unicorn-sim                      # simulator + race stack + RViz pitwall
@@ -94,30 +115,15 @@ unicorn-sim smoke                # headless automated test
 unicorn-sim build                # rebuild the image after git pull
 ```
 
-**Windows**: install WSL2 + Ubuntu and do the above inside WSL; WSLg opens the RViz window.
-
-<details>
-<summary>with compose directly</summary>
+The same with docker compose directly (on Windows add `-f .docker/docker-compose.windows.yml`):
 
 ```bash
 docker compose -f .docker/docker-compose.yml build build        # build the image
 docker compose -f .docker/docker-compose.yml run --rm smoke     # automated test
-xhost +local:                                                   # Linux X11, once per session
+xhost +local:                                                   # Linux, once per session
 docker compose -f .docker/docker-compose.yml run --rm sim       # run the sim (MAP=f for another map)
 docker compose -f .docker/docker-compose.yml run --rm shell     # shell
 ```
-</details>
-
-<details>
-<summary>VS Code Dev Container</summary>
-
-Opens the same image as a dev container. The source is mounted, so Python / launch /
-config edits are live; run `cbuild` after C++ changes.
-
-1. Install the VS Code **WSL** (Windows only) and **Dev Containers** extensions
-2. Open the cloned folder (Windows: connect to WSL, then open it)
-3. `Dev Containers: Reopen in Container` → **UNICORN sim (Docker image)**
-4. In the terminal: `ros2 launch stack_master sim_race.launch.xml`
 </details>
 </details>
 
