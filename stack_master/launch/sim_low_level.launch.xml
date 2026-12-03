@@ -23,7 +23,7 @@
        ON by default in sim; virtual:=false publishes the gym scan straight on /scan. -->
   <arg name="virtual"        default="true"  description="Inject virtual opponent/obstacles into the perception stack"/>
   <arg name="opp_speed_mode"  default="ratio" description="Opponent Path speed: ratio (raceline speed x opp_speed_ratio) | abs (m/s cap, panel +/-)"/>
-  <arg name="opp_speed_ratio" default="0.8"   description="Opponent speed as a ratio of the raceline (ego target) speed"/>
+  <arg name="opp_speed_ratio" default="0.6"   description="Opponent speed as a ratio of the raceline (ego target) speed"/>
   <!-- sim defaults (same as the pitwall panel buttons at startup; the panel toggles them live) -->
   <arg name="ego_lidar"   default="false" description="Simulate the ego lidar (/scan). Off = faster sim"/>
   <arg name="opp_lidar"   default="false" description="Simulate the opponent lidar (FTG mode turns it on by itself)"/>

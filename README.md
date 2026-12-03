@@ -194,7 +194,7 @@ ros2 launch stack_master sim_race.launch.xml map:=f          # 다른 맵
 <tr><td align="center">⑤</td><td><b>Manual</b> / <b>Path</b> / <b>FTG</b></td><td>상대차 주행 방식</td></tr>
 <tr><td align="center">⑥</td><td><b>Ego LiDAR</b> / <b>Opp LiDAR</b></td><td>라이다 끄기 (시뮬이 빨라짐)</td></tr>
 <tr><td align="center">⑦</td><td><b>LiDAR Overlay</b><br><b>Tracking Merge</b></td><td>가상 상대차를 스캔에 넣기<br>추적 결과에 합치기</td></tr>
-<tr><td align="center">⑧</td><td><b>Opp speed − / +</b></td><td>상대차 속도 배율 ±0.05<br>(기본 ego 속도의 ×0.8, 현재 값은 버튼 옆에 표시)</td></tr>
+<tr><td align="center">⑧</td><td><b>Opp speed − / +</b></td><td>상대차 속도 배율 ±0.05<br>(기본 ego 속도의 ×0.6, 현재 값은 버튼 옆에 표시)</td></tr>
 </table>
 
 #### 1. 실행 직후

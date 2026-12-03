@@ -24,7 +24,7 @@ class RatioOpponentController(OpponentController):
     def __init__(self):
         super().__init__()
         self.declare_parameter('speed_mode', 'ratio')    # ratio | abs
-        self.declare_parameter('speed_ratio', 0.8)       # x raceline speed
+        self.declare_parameter('speed_ratio', 0.6)       # x raceline speed
         self.declare_parameter('ratio_step', 0.05)       # per panel +/- click
         self.speed_mode = str(self.get_parameter('speed_mode').value)
         self.speed_ratio = float(self.get_parameter('speed_ratio').value)

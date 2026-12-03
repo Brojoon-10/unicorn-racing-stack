@@ -196,7 +196,7 @@ You drive everything from the RViz **toolbar** (tools you click on the map) and 
 <tr><td align="center">⑤</td><td><b>Manual</b> / <b>Path</b> / <b>FTG</b></td><td>opponent driver</td></tr>
 <tr><td align="center">⑥</td><td><b>Ego LiDAR</b> / <b>Opp LiDAR</b></td><td>lidar off (faster sim)</td></tr>
 <tr><td align="center">⑦</td><td><b>LiDAR Overlay</b><br><b>Tracking Merge</b></td><td>draw the virtual opponent into the scan<br>merge it into tracking</td></tr>
-<tr><td align="center">⑧</td><td><b>Opp speed − / +</b></td><td>opponent speed ratio ±0.05<br>(default ×0.8 of the ego speed; current value shown next to the buttons)</td></tr>
+<tr><td align="center">⑧</td><td><b>Opp speed − / +</b></td><td>opponent speed ratio ±0.05<br>(default ×0.6 of the ego speed; current value shown next to the buttons)</td></tr>
 </table>
 
 #### 1. After launch

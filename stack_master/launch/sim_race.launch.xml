@@ -22,7 +22,7 @@
   <arg name="map"        default="ifac_roboracer" description="Map name (folder in stack_master/maps/)"/>
   <arg name="virtual"    default="true" description="Inject a virtual opponent + static obstacles (scan overlay + tracking_merger)"/>
   <arg name="opp_speed_mode"  default="ratio" description="Opponent Path speed: ratio (raceline speed x opp_speed_ratio) | abs (m/s cap)"/>
-  <arg name="opp_speed_ratio" default="0.8"   description="Opponent speed as a ratio of the raceline (ego target) speed"/>
+  <arg name="opp_speed_ratio" default="0.6"   description="Opponent speed as a ratio of the raceline (ego target) speed"/>
   <arg name="ego_lidar"   default="false" description="Simulate the ego lidar (/scan). Off = faster sim"/>
   <arg name="opp_lidar"   default="false" description="Simulate the opponent lidar (FTG mode turns it on by itself)"/>
   <arg name="inject_mode" default="merge" description="Virtual opponent injection: merge (into tracking) | overlay (into /scan)"/>
