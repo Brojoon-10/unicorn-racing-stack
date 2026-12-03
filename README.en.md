@@ -31,7 +31,7 @@ Windows — install in this order, all with the default options.
 4. If VS Code was already open **before** Docker Desktop was installed: **File → Exit** (closes every window) and start it again
    (otherwise VS Code cannot find docker and the image pull fails)
 
-Linux — [Docker Engine](https://docs.docker.com/engine/install/) (add your user to the `docker` group), [VS Code](https://code.visualstudio.com/) + the **Dev Containers** extension.
+Linux — [Docker Engine](https://docs.docker.com/engine/install/), [VS Code](https://code.visualstudio.com/) + the **Dev Containers** extension.
 
 **1. clone — where**
 

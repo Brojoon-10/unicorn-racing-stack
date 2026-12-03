@@ -30,7 +30,7 @@ Windows — 아래 순서대로 설치합니다. 모두 기본 옵션 그대로 
 4. Docker Desktop 을 설치하기 **전에** VS Code 가 켜져 있었다면: VS Code 메뉴 **파일 → 종료** 로 창을 모두 닫고 다시 켜기
    (안 그러면 VS Code 가 docker 를 못 찾아 이미지 받기가 실패함)
 
-Linux — [Docker Engine](https://docs.docker.com/engine/install/) (사용자를 `docker` 그룹에 추가), [VS Code](https://code.visualstudio.com/) + **Dev Containers** 확장.
+Linux — [Docker Engine](https://docs.docker.com/engine/install/), [VS Code](https://code.visualstudio.com/) + **Dev Containers** 확장.
 
 **1. 클론 — 어디에 받나**
 
