@@ -22,6 +22,7 @@ Pick one install path — both give you the same `unicorn` environment.
 **0. prerequisites** — [VS Code](https://code.visualstudio.com/) with the
 [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension, and Docker:
 - Windows: install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and start it once, plus [Git](https://git-scm.com/download/win)
+  (if VS Code was already open before installing Docker Desktop, close **all** VS Code windows and start it again — otherwise it cannot find `docker-credential-desktop` and the image pull fails)
 - Linux: [Docker Engine](https://docs.docker.com/engine/install/)
 
 **1. clone**
@@ -147,17 +148,16 @@ ros2 launch stack_master sim_race.launch.xml map:=f          # another map
 You drive everything from the RViz **toolbar** (tools you click on the map) and the
 **pitwall panel** on the right (buttons).
 
-<img src="docs/guide/toolbar.png" width="860" alt="toolbar"/>
-
 <table>
-<tr><th width="40"></th><th width="250">toolbar tool</th><th width="488">use</th></tr>
+<tr><td colspan="3"><img src="docs/guide/toolbar.png" width="100%" alt="toolbar"/></td></tr>
+<tr><th width="6%"></th><th width="34%">toolbar tool</th><th width="60%">use</th></tr>
 <tr><td align="center">①</td><td><b>2D Pose Estimate</b></td><td>move the ego car</td></tr>
 <tr><td align="center">②</td><td><b>2D Goal Pose</b></td><td>place / move the opponent</td></tr>
 <tr><td align="center">③</td><td><b>Publish Point</b></td><td>place a static obstacle</td></tr>
 </table>
 
 <table>
-<tr><td rowspan="9" width="240" valign="top"><img src="docs/guide/panel.png" width="240" alt="pitwall panel"/></td><th width="30"></th><th width="190">pitwall panel</th><th width="291">use</th></tr>
+<tr><td rowspan="9" width="34%" valign="top"><img src="docs/guide/panel.png" width="100%" alt="pitwall panel"/></td><th width="5%"></th><th width="27%">pitwall panel</th><th width="34%">use</th></tr>
 <tr><td align="center">①</td><td><b>STATE</b></td><td>state machine state<br>(GB_TRACK, TRAILING, OVERTAKE …)</td></tr>
 <tr><td align="center">②</td><td><b>Telemetry</b></td><td>event log (lap times, …)</td></tr>
 <tr><td align="center">③</td><td><b>Ego control</b></td><td>ego input: <b>Joy</b> / <b>Keyboard</b></td></tr>

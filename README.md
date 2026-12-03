@@ -21,6 +21,7 @@ f1tenth_gym 시뮬레이터에서 바로 돌리는 **시뮬 전용** 배포본�
 **0. 준비** — [VS Code](https://code.visualstudio.com/) +
 [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) 확장, 그리고 Docker.
 - Windows: [Docker Desktop](https://www.docker.com/products/docker-desktop/) 설치 후 한 번 켜기, [Git](https://git-scm.com/download/win)
+  (Docker Desktop 설치 전에 VS Code가 켜져 있었다면 VS Code 창을 **모두 닫고 다시 켜기** — 안 그러면 `docker-credential-desktop` 을 못 찾아 이미지 받기가 실패함)
 - Linux: [Docker Engine](https://docs.docker.com/engine/install/)
 
 **1. 클론**
@@ -145,17 +146,16 @@ ros2 launch stack_master sim_race.launch.xml map:=f          # 다른 맵
 
 조작은 RViz 상단 **툴바**(지도 위를 클릭하는 도구)와 오른쪽 **pitwall 패널**(버튼)로 합니다.
 
-<img src="docs/guide/toolbar.png" width="860" alt="toolbar"/>
-
 <table>
-<tr><th width="40"></th><th width="250">툴바 도구</th><th width="488">용도</th></tr>
+<tr><td colspan="3"><img src="docs/guide/toolbar.png" width="100%" alt="toolbar"/></td></tr>
+<tr><th width="6%"></th><th width="34%">툴바 도구</th><th width="60%">용도</th></tr>
 <tr><td align="center">①</td><td><b>2D Pose Estimate</b></td><td>ego(내 차) 위치 옮기기</td></tr>
 <tr><td align="center">②</td><td><b>2D Goal Pose</b></td><td>상대차 놓기 / 옮기기</td></tr>
 <tr><td align="center">③</td><td><b>Publish Point</b></td><td>정적 장애물 놓기</td></tr>
 </table>
 
 <table>
-<tr><td rowspan="9" width="240" valign="top"><img src="docs/guide/panel.png" width="240" alt="pitwall 패널"/></td><th width="30"></th><th width="190">pitwall 패널</th><th width="291">용도</th></tr>
+<tr><td rowspan="9" width="34%" valign="top"><img src="docs/guide/panel.png" width="100%" alt="pitwall 패널"/></td><th width="5%"></th><th width="27%">pitwall 패널</th><th width="34%">용도</th></tr>
 <tr><td align="center">①</td><td><b>STATE</b></td><td>상태머신 상태<br>(GB_TRACK, TRAILING, OVERTAKE …)</td></tr>
 <tr><td align="center">②</td><td><b>Telemetry</b></td><td>랩 타임 등 이벤트 로그</td></tr>
 <tr><td align="center">③</td><td><b>Ego control</b></td><td>ego 입력 장치: <b>Joy</b> / <b>Keyboard</b></td></tr>
