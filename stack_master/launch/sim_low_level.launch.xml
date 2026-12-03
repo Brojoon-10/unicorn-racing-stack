@@ -68,11 +68,9 @@
       <param name="map_path"       value="$(var map_path).yaml"/>
       <param name="ego_odom_topic" value="/car_state/odom"/>
       <param name="start_with_opp" value="false"/>
+      <!-- the virtual opponent's lidar lives here (FTG mode switches it on by itself) -->
       <param name="opp_lidar_default_on" value="$(var opp_lidar)"/>
     </node>
-    <!-- subscribers: gym_bridge + opponent_vehicle -->
-    <executable cmd="ros2 topic pub -w 2 --once /sim/opp_lidar_enable std_msgs/msg/Bool '{data: false}'"
-                output="log" unless="$(var opp_lidar)"/>
 
     <!-- opponent driver (Manual / Path / FTG); Path speed = raceline speed x ratio -->
     <node pkg="stack_master" exec="opponent_controller_ratio.py" name="opponent_controller" output="screen">
