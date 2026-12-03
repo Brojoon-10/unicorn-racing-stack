@@ -22,6 +22,8 @@
   <!-- virtual_perception (scan_overlay + virtual opponent + static obstacles).
        ON by default in sim; virtual:=false publishes the gym scan straight on /scan. -->
   <arg name="virtual"        default="true"  description="Inject virtual opponent/obstacles into the perception stack"/>
+  <arg name="opp_speed_mode"  default="ratio" description="Opponent Path speed: ratio (raceline speed x opp_speed_ratio) | abs (m/s cap, panel +/-)"/>
+  <arg name="opp_speed_ratio" default="0.8"   description="Opponent speed as a ratio of the raceline (ego target) speed"/>
 
   <!-- map paths (simulator + virtual_perception) -->
   <let name="maps_dir" value="$(find-pkg-share stack_master)/maps"/>
@@ -46,14 +48,39 @@
   <!-- ========== VIRTUAL PERCEPTION ==========
        base scan comes in on /scan_raw (gym), scan_overlay owns /scan, and the
        virtual opponent + static obstacles + tracking_merger run. Gated by
-       `virtual`; when off, the gym owns /scan directly and none of these start. -->
+       `virtual`; when off, the gym owns /scan directly and none of these start.
+       Same nodes and parameters as virtual_perception/launch/virtual_perception.launch.xml
+       (submodule), except the opponent driver: stack_master's opponent_controller_ratio.py
+       (subclass of virtual_perception's OpponentController) so the opponent's Path speed
+       can follow the raceline speed x opp_speed_ratio. -->
   <group if="$(var virtual)">
-    <include file="$(find-pkg-share virtual_perception)/launch/virtual_perception.launch.xml">
-      <arg name="map_path"       value="$(var map_path).yaml"/>
-      <arg name="ego_odom_topic" value="/car_state/odom"/>
-      <arg name="scan_in"        value="/scan_raw"/>
-      <arg name="scan_out"       value="/scan"/>
-    </include>
+    <!-- the virtual opponent vehicle (kinematic model + its own lidar) -->
+    <node pkg="virtual_perception" exec="opponent_vehicle" name="opponent_vehicle" output="screen">
+      <param name="map_path"       value="$(var map_path).yaml"/>
+      <param name="ego_odom_topic" value="/car_state/odom"/>
+      <param name="start_with_opp" value="false"/>
+    </node>
+
+    <!-- opponent driver (Manual / Path / FTG); Path speed = raceline speed x ratio -->
+    <node pkg="stack_master" exec="opponent_controller_ratio.py" name="opponent_controller" output="screen">
+      <param name="map_path"    value="$(var map_path).yaml"/>
+      <param name="mode"        value="manual"/>
+      <param name="speed_mode"  value="$(var opp_speed_mode)"/>
+      <param name="speed_ratio" value="$(var opp_speed_ratio)"/>
+    </node>
+
+    <!-- click-to-place static obstacles (RViz Publish Point) -->
+    <node pkg="virtual_perception" exec="static_obstacle_manager" name="static_obstacle_manager" output="screen"/>
+
+    <!-- seam #1 (sensor): overlay virtual objects onto the gym scan -->
+    <node pkg="virtual_perception" exec="scan_overlay" name="scan_overlay" output="screen">
+      <param name="in_topic"       value="/scan_raw"/>
+      <param name="out_topic"      value="/scan"/>
+      <param name="ego_odom_topic" value="/car_state/odom"/>
+    </node>
+
+    <!-- seam #2 (object): virtual obstacles into the tracking output -->
+    <node pkg="virtual_perception" exec="tracking_merger" name="tracking_merger" output="screen"/>
   </group>
 
   <!-- ========== KEYBOARD TELEOP SOURCE ========== -->

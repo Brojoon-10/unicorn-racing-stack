@@ -21,6 +21,8 @@
 <launch>
   <arg name="map"        default="ifac_roboracer" description="Map name (folder in stack_master/maps/)"/>
   <arg name="virtual"    default="true" description="Inject a virtual opponent + static obstacles (scan overlay + tracking_merger)"/>
+  <arg name="opp_speed_mode"  default="ratio" description="Opponent Path speed: ratio (raceline speed x opp_speed_ratio) | abs (m/s cap)"/>
+  <arg name="opp_speed_ratio" default="0.8"   description="Opponent speed as a ratio of the raceline (ego target) speed"/>
   <arg name="ot_planner" default="lane_change"
        description="Overtake planner to run and listen to: lane_change (lane_change_planner) or sqp (sqp_planner)"/>
   <arg name="control_topic" default="/local_waypoints"

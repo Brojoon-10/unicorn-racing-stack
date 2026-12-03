@@ -36,6 +36,7 @@ install(PROGRAMS
   scripts/keyboard_joy_node.py
   scripts/global_velocity_planner.py
   scripts/sim_spawn.py
+  scripts/opponent_controller_ratio.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
