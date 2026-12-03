@@ -8,7 +8,7 @@
 #   docker compose -f .docker/docker-compose.yml run --rm sim       # full sim + RViz pitwall on the host display
 #   docker compose -f .docker/docker-compose.yml run --rm shell     # shell inside, `unicorn` env already entered
 #
-#   MAP=hangar docker compose -f .docker/docker-compose.yml run --rm sim   # other map (stack_master/maps/<MAP>)
+#   MAP=f docker compose -f .docker/docker-compose.yml run --rm sim   # other map (stack_master/maps/<MAP>)
 name: unicorn-sim
 
 x-gui: &gui
