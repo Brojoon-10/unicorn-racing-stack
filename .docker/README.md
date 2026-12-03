@@ -33,7 +33,7 @@ Without compose:
 ```bash
 docker build -f .docker/Dockerfile -t unicorn-sim:jazzy .
 docker run --rm -it --net host -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix \
-    unicorn-sim:jazzy ros2 launch stack_master sim_race.launch.xml map:=f
+    unicorn-sim:jazzy ros2 launch stack_master sim_race.launch.xml          # default map ifac_roboracer; map:=f for the sample track
 ```
 
 **Windows:** run the commands inside WSL2 (Ubuntu) with Docker Engine or Docker

@@ -164,4 +164,4 @@ env -i HOME="$HOME" USER="${USER:-$(id -un)}" TERM="${TERM:-xterm}" \
   '
 
 say "done. Open a NEW shell (or 'source ~/.bashrc') then run:  unicorn"
-echo "    ros2 launch stack_master sim_race.launch.xml map:=f"
+echo "    ros2 launch stack_master sim_race.launch.xml        # default map ifac_roboracer"

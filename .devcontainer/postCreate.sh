@@ -33,4 +33,4 @@ colcon build --symlink-install --base-paths src/unicorn-racing-stack \
     --cmake-args -DCMAKE_BUILD_TYPE=Release
 
 grep -qF "unicorn.sh" ~/.bashrc || echo "alias unicorn='source $REPO/unicorn.sh'" >> ~/.bashrc
-echo "[postCreate] done. In a new shell:  unicorn  then  ros2 launch stack_master sim_race.launch.xml map:=f"
+echo "[postCreate] done. In a new shell:  unicorn  then  ros2 launch stack_master sim_race.launch.xml  (default map ifac_roboracer)"

@@ -11,11 +11,11 @@
     keyboard_joy               : pynput -> /joy_keyboard (pitwall panel can switch the mux to it)
     simple_mux                 : /vesc/high_level/ackermann_cmd -> /vesc/ackermann_cmd
 
-    ros2 launch stack_master sim_low_level.launch.xml map:=f
+    ros2 launch stack_master sim_low_level.launch.xml            (default map:=ifac_roboracer; map:=f = sample track)
 -->
 <launch>
   <!-- Arguments -->
-  <arg name="map"            description="Map name (folder in stack_master/maps/)"/>
+  <arg name="map"            default="ifac_roboracer" description="Map name (folder in stack_master/maps/)"/>
   <let name="config_dir" value="$(find-pkg-share stack_master)/config/SIM"/>
   <arg name="vehicle_config" default="$(var config_dir)/vehicle_config.yaml"/>
   <arg name="use_estop"      default="false" description="Use emergency stop (true) or not (false)"/>
@@ -36,6 +36,12 @@
     <arg name="map_yaml_path" value="$(var map_path).yaml"/>
     <arg name="ego_scan_out"  value="$(var gym_scan_out)"/>
   </include>
+
+  <!-- per-map ego start pose: maps/<map>/sim_spawn.yaml (x, y, yaw) moves the ego
+       there once the bridge is up; maps without the file keep sim.yaml's sx/sy. -->
+  <node pkg="stack_master" exec="sim_spawn.py" name="sim_spawn" output="screen">
+    <param name="map_dir" value="$(var maps_dir)/$(var map)"/>
+  </node>
 
   <!-- ========== VIRTUAL PERCEPTION ==========
        base scan comes in on /scan_raw (gym), scan_overlay owns /scan, and the

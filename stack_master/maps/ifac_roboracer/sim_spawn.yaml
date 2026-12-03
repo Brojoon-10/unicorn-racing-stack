@@ -1,0 +1,4 @@
+# ego start pose for the gym sim (stack_master/scripts/sim_spawn.py): first raceline point
+x: 7.547
+y: 0.310
+yaw: 0.711

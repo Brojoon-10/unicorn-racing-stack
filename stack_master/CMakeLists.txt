@@ -35,6 +35,7 @@ install(PROGRAMS
   scripts/simple_mux_node.py
   scripts/keyboard_joy_node.py
   scripts/global_velocity_planner.py
+  scripts/sim_spawn.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

@@ -12,10 +12,10 @@
     + Frenet odometry republisher    (/car_state/odom_frenet)
     + lap analyser
 
-    ros2 launch stack_master sim_base_system.launch.xml map:=f
+    ros2 launch stack_master sim_base_system.launch.xml            (default map:=ifac_roboracer; map:=f = sample track)
 -->
 <launch>
-  <arg name="map"     description="Map name (folder in stack_master/maps/)"/>
+  <arg name="map"     default="ifac_roboracer" description="Map name (folder in stack_master/maps/)"/>
   <arg name="virtual" default="true" description="Inject virtual opponent/obstacles (scan overlay etc.)"/>
 
   <let name="config_dir" value="$(find-pkg-share stack_master)/config/SIM"/>

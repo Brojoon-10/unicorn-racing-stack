@@ -81,7 +81,7 @@ Open a **new shell**, then:
 
 ```bash
 unicorn                                                   # conda + CycloneDDS + workspace, all sourced
-ros2 launch stack_master sim_race.launch.xml map:=f       # full autonomy + virtual opponent
+ros2 launch stack_master sim_race.launch.xml             # full autonomy + virtual opponent (default map ifac_roboracer; map:=f etc.)
 ```
 
 ## B. Docker
@@ -115,9 +115,11 @@ All sim launches have the simulator baked in — there is no `sim:=` argument.
 Common arguments of `sim_race`: `virtual:=true|false` (virtual opponent/obstacle
 injection, default true), `ot_planner:=lane_change|sqp`, `vis_lane_change:=false`.
 
-Maps live in `stack_master/maps/<map>/` (`f`, `map_test`). New maps are made on the
+Maps live in `stack_master/maps/<map>/` (`ifac_roboracer` = default, `f`, `map_test`). New maps are made on the
 real car (cartographer, `jazzy` branch); copy the map folder here and run
-`raceline_generator` if it has no `global_waypoints.json` yet.
+`raceline_generator` if it has no `global_waypoints.json` yet. Optional `sim_spawn.yaml`
+(`x`, `y`, `yaw`) in the map folder sets the ego start pose in the sim (otherwise
+`config/SIM/sim.yaml` `sx/sy/stheta`); `ifac_roboracer` starts on its first raceline point.
 
 ## The `unicorn` environment
 

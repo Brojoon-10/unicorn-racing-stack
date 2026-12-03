@@ -46,7 +46,7 @@ services:
   # Interactive sim: full autonomy + virtual opponent, RViz/pitwall on the host X server.
   sim:
     <<: *gui
-    command: ["ros2", "launch", "stack_master", "sim_race.launch.xml", "map:=${MAP:-f}"]
+    command: ["ros2", "launch", "stack_master", "sim_race.launch.xml", "map:=${MAP:-ifac_roboracer}"]
 
   # Shell with the `unicorn` env entered (cbuild / ros2kill / pitwall available).
   shell:

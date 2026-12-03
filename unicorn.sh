@@ -116,4 +116,4 @@ cbuild() {
         && bash "$_URS_REPO/.install_utils/macos_link_rosidl_typesupports.sh" "$_URS_WS"
 }
 
-echo "[unicorn] env ready  |  RMW=$RMW_IMPLEMENTATION  ROS_DOMAIN_ID=$ROS_DOMAIN_ID  |  helpers: cbuild, ros2kill, pitwall  |  sim: ros2 launch stack_master sim_race.launch.xml map:=f"
+echo "[unicorn] env ready  |  RMW=$RMW_IMPLEMENTATION  ROS_DOMAIN_ID=$ROS_DOMAIN_ID  |  helpers: cbuild, ros2kill, pitwall  |  sim: ros2 launch stack_master sim_race.launch.xml (map:=ifac_roboracer default)"

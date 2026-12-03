@@ -3,7 +3,7 @@
 # (conda env + CycloneDDS + ROS domain + colcon workspace), then run the command.
 #
 #   docker run --rm -it unicorn-sim:jazzy                                    # shell (unicorn env ready)
-#   docker run --rm unicorn-sim:jazzy ros2 launch stack_master sim_race.launch.xml map:=f
+#   docker run --rm unicorn-sim:jazzy ros2 launch stack_master sim_race.launch.xml   # map:=ifac_roboracer (default)
 #
 # No `set -u`: RoboStack's activate.d hooks reference unbound vars (CONDA_BUILD).
 export CONDA_BUILD="${CONDA_BUILD:-}"
