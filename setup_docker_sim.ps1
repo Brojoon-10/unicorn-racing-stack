@@ -45,6 +45,12 @@ if ($LASTEXITCODE -ne 0) {
     if ($LASTEXITCODE -ne 0) { Write-Host "Docker is not running - start Docker Desktop and re-run." -ForegroundColor Red; exit 1 }
 }
 
+# --- 0b. WSL clock --------------------------------------------------------------
+# A WSL distro running its own time sync steps the shared WSL/Docker clock back by
+# seconds every ~30 s, which freezes the sim (ROS timers stall). Turn those off.
+Say "WSL time sync check"
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Repo '.docker\wsl_time_fix.ps1')
+
 # --- 1. submodules + line endings -------------------------------------------------
 Say "git submodules"
 git -C $Repo submodule update --init --recursive

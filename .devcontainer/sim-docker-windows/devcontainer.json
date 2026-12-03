@@ -13,6 +13,10 @@
     "workspaceMount": "source=${localWorkspaceFolder},target=/ws/src/unicorn-racing-stack,type=bind",
     "workspaceFolder": "/ws/src/unicorn-racing-stack",
     "remoteUser": "root",
+    // Runs on Windows before the container starts: a WSL distro with its own time sync
+    // (systemd-timesyncd, chrony, ntp) steps the shared WSL/Docker clock back by seconds
+    // every ~30 s -> ROS timers stall -> the sim freezes. Turns those services off.
+    "initializeCommand": ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ".docker/wsl_time_fix.ps1"],
     // --device=/dev/dxg + /usr/lib/wsl + GALLIUM_DRIVER=d3d12: RViz renders on the
     // Windows GPU (Mesa D3D12) instead of the CPU (llvmpipe) -> smooth RViz.
     "runArgs": ["--net=host", "--ipc=host", "--name=unicorn_sim_dev", "--device=/dev/dxg"],

@@ -22,7 +22,7 @@ f1tenth_gym 시뮬레이터에서 바로 돌리는 **시뮬 전용** 배포본�
 [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) 확장, 그리고 Docker.
 - Windows: [Docker Desktop](https://www.docker.com/products/docker-desktop/) 설치 후 한 번 켜기, [Git](https://git-scm.com/download/win)
   (Docker Desktop 설치 전에 VS Code가 켜져 있었다면 VS Code 창을 **모두 닫고 다시 켜기** — 안 그러면 `docker-credential-desktop` 을 못 찾아 이미지 받기가 실패함)
-  (WSL에 Ubuntu 등 다른 배포판이 있으면 그 안의 시간 동기화가 WSL 시계와 싸워 ~30초마다 시계가 몇 초씩 뒤로 감 → 시뮬이 몇 초씩 멈춤. 한 번만 실행: `wsl -d <배포판> -u root -- systemctl disable --now systemd-timesyncd`)
+  (WSL에 Ubuntu 등 다른 배포판이 있으면 그 안의 시간 동기화가 WSL 시계와 싸워 ~30초마다 시계가 몇 초씩 뒤로 가고 시뮬이 그만큼 멈춤 → Dev Container / `setup_docker_sim.bat` 이 시작할 때 자동으로 꺼줌: `.docker/wsl_time_fix.ps1`)
 - Linux: [Docker Engine](https://docs.docker.com/engine/install/)
 
 **1. 클론**
