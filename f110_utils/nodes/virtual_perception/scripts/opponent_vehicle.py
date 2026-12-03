@@ -101,7 +101,7 @@ class OpponentVehicle:
 
         self.dt = 1.0 / rate
         rospy.Timer(rospy.Duration(self.dt), self._loop)
-        rospy.loginfo('[opponent_vehicle] up (has_opp=%s). Spawn with the RViz "Opponent spawn" '
+        rospy.loginfo('[opponent_vehicle] up (has_opp=%s). Spawn with the RViz "Spawn Opponent" '
                       'goal tool (topic %s).', self.has_opp, p('~spawn_topic', '/goal_pose'))
 
     # ---- callbacks ----
