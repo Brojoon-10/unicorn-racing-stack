@@ -138,12 +138,14 @@ class ControllerManager(Node):
         )
 
         # Subscribers
-        self.create_subscription(BehaviorStrategy, '/behavior_strategy', self.behavior_cb, 10)
-        self.create_subscription(Odometry, '/car_state/odom', self.odom_cb, 10)
-        self.create_subscription(Imu, '/imu/data', self.imu_cb, 10)
-        self.create_subscription(Odometry, '/car_state/odom_frenet', self.car_state_frenet_cb, 10)
+        # State-like inputs: keep only the newest message (depth 1). With depth 10 a backed-up
+        # queue fed the controller an opponent ~0.9 m behind the real one (trailing gap off).
+        self.create_subscription(BehaviorStrategy, '/behavior_strategy', self.behavior_cb, 1)
+        self.create_subscription(Odometry, '/car_state/odom', self.odom_cb, 1)
+        self.create_subscription(Imu, '/imu/data', self.imu_cb, 1)
+        self.create_subscription(Odometry, '/car_state/odom_frenet', self.car_state_frenet_cb, 1)
         self.create_subscription(LaserScan, '/scan', self.scan_cb, qos_profile_sensor_data)
-        self.create_subscription(Odometry, '/vesc/odom', self.vesc_odom_cb, 10)
+        self.create_subscription(Odometry, '/vesc/odom', self.vesc_odom_cb, 1)
         self.create_subscription(Bool, '/save_start_traj', self.save_start_traj_cb, 10)
         # global waypoints to build the FrenetConverter + Controller lazily
         self.create_subscription(WpntArray, '/global_waypoints', self.global_wpnts_cb, 10)

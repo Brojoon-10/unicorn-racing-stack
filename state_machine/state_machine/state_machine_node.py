@@ -332,9 +332,14 @@ class StateMachine(Node):
         self.opponent = ObstacleArray()
 
         qos = QoSProfile(depth=10)
+        # State-like inputs (poses, obstacles, predictions): only the newest message
+        # matters. With depth 10 the loop (75 Hz, nearly CPU-bound) took them at the rate
+        # they arrive, so a full queue never drained and the obstacles used were
+        # ~220 ms (up to ~630 ms) old -> trailing/overtaking targets ~0.8 m behind the car.
+        qos_latest = QoSProfile(depth=1)
 
         # SUBSCRIPTIONS
-        self.create_subscription(Odometry, "/car_state/odom", self.odom_cb, qos)
+        self.create_subscription(Odometry, "/car_state/odom", self.odom_cb, qos_latest)
         self._wait_for_attr("current_position", "/car_state/odom")
 
         self.create_subscription(WpntArray, "/global_waypoints_scaled", self.glb_wpnts_cb, qos)
@@ -345,14 +350,14 @@ class StateMachine(Node):
         self._wait_for_attr("gb_wpnts", "/global_waypoints_scaled")
         self._wait_for_attr("overtake_wpnts", "/global_waypoints/overtaking")
 
-        self.create_subscription(Odometry, "/car_state/odom_frenet", self.frenet_pose_cb, qos)
+        self.create_subscription(Odometry, "/car_state/odom_frenet", self.frenet_pose_cb, qos_latest)
         self.create_subscription(WpntArray, "/global_waypoints", self.glb_wpnts_og_cb, qos)
 
-        self.create_subscription(ObstacleArray, "/tracking/obstacles", self.obstacle_perception_cb, qos)
+        self.create_subscription(ObstacleArray, "/tracking/obstacles", self.obstacle_perception_cb, qos_latest)
         self.create_subscription(
-            PredictionArray, "/opponent_prediction/obstacles_pred", self.obstacle_prediction_cb, qos
+            PredictionArray, "/opponent_prediction/obstacles_pred", self.obstacle_prediction_cb, qos_latest
         )
-        self.create_subscription(PredictionArray, "/mpc_controller/ego_prediction", self.ego_prediction_cb, qos)
+        self.create_subscription(PredictionArray, "/mpc_controller/ego_prediction", self.ego_prediction_cb, qos_latest)
 
         if self.ot_planner == "spliner" or self.ot_planner == "sqp" or self.ot_planner == "lane_change":
             self.create_subscription(OTWpntArray, "/planner/avoidance/otwpnts", self.avoidance_cb, qos)
