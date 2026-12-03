@@ -53,7 +53,6 @@ git clone --recursive -b sim_deploy_ros2 https://github.com/Brojoon-10/unicorn-r
    끝나면 왼쪽 아래에 `Dev Container: UNICORN sim (...)` 이 표시됩니다.
 
 - 다음부터는 같은 폴더를 열고 2번만 하면 빌드 없이 바로 들어갑니다.
-- "No Python found … install uv" 창이 뜨면 **Cancel** (확장이 환경을 찾기 전에 뜨는 창, 무시해도 됨).
 - Windows: WSL 배포판(Ubuntu 등)의 시간 동기화가 시뮬을 몇 초씩 멈추게 하는 문제는 컨테이너가 열릴 때 자동으로 처리됩니다 (`.docker/wsl_time_fix.ps1`).
 
 **3. 실행** — VS Code 터미널은 이미 컨테이너 안, `unicorn` 환경에 들어가 있습니다.

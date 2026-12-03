@@ -54,7 +54,6 @@ git clone --recursive -b sim_deploy_ros2 https://github.com/Brojoon-10/unicorn-r
    When done, the bottom left shows `Dev Container: UNICORN sim (...)`.
 
 - Next time: open the same folder and do step 2 — it starts at once, no rebuild.
-- If "No Python found … install uv" pops up, click **Cancel** (it appears before the extension finds the env; harmless).
 - Windows: a WSL distro's own time sync (it freezes the sim for seconds) is turned off automatically when the container opens (`.docker/wsl_time_fix.ps1`).
 
 **3. run** — the VS Code terminal is already inside the container, in the `unicorn` env.

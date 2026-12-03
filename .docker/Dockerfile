@@ -20,7 +20,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         wget git bzip2 ca-certificates procps \
         libgl1 libegl1 libglib2.0-0 libsm6 libxext6 libxrender1 libxtst6 libxi6 \
         xvfb x11-utils \
+        python3 \
     && rm -rf /var/lib/apt/lists/*
+# System python3 is NOT used by the stack (that is the conda `unicorn` env, first in PATH).
+# It only exists so VS Code's Python Environments extension finds a "Global" Python:
+# with none it pops "No Python found. Install uv and Python?" on every new container.
 
 # Miniforge (conda/mamba), arch-aware
 RUN arch=$(uname -m) && \
