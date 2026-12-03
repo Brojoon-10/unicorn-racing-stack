@@ -1,0 +1,49 @@
+{
+    // VS Code dev container on the validated SIM image (.docker/Dockerfile): the
+    // `unicorn` env, pip layer and colcon build are baked in, so the container is
+    // ready as soon as the image is built (no postCreate install).
+    //
+    // Works on a Linux host and on Windows with Docker inside WSL2 (WSLg shows RViz):
+    //   1. clone INSIDE WSL with submodules (LF line endings):
+    //        git clone --recursive -b sim_deploy_ros2 https://github.com/Brojoon-10/unicorn-racing-stack.git
+    //   2. VS Code: WSL: Connect / `code .` from that folder
+    //   3. "Dev Containers: Reopen in Container" -> pick "UNICORN sim (Docker image)"
+    //   4. terminal (already in `unicorn`):  ros2 launch stack_master sim_race.launch.xml
+    //
+    // The checkout is mounted over the image's copy at /ws/src/unicorn-racing-stack, so
+    // Python / launch / config / map edits are live (symlink install); after C++ or new
+    // package changes run `cbuild` (colcon build into the container's /ws/install).
+    // (.devcontainer/devcontainer.json = the conda variant that builds on first start.)
+    "name": "UNICORN sim (Docker image, ROS 2 Jazzy)",
+    "build": {
+        "dockerfile": "../../.docker/Dockerfile",
+        "context": "../.."
+    },
+    "workspaceMount": "source=${localWorkspaceFolder},target=/ws/src/unicorn-racing-stack,type=bind",
+    "workspaceFolder": "/ws/src/unicorn-racing-stack",
+    "remoteUser": "root",
+    "runArgs": ["--net=host", "--ipc=host", "--name=unicorn_sim_dev"],
+    "containerEnv": {
+        "DISPLAY": "${localEnv:DISPLAY::0}",
+        "QT_X11_NO_MITSHM": "1",
+        "ROS_DOMAIN_ID": "1"
+    },
+    "mounts": [
+        "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind"
+    ],
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-python.python",
+                "ms-vscode.cpptools",
+                "twxs.cmake",
+                "redhat.vscode-xml",
+                "redhat.vscode-yaml"
+            ],
+            "settings": {
+                "python.defaultInterpreterPath": "/opt/conda/envs/unicorn/bin/python",
+                "terminal.integrated.defaultProfile.linux": "bash"
+            }
+        }
+    }
+}

@@ -95,6 +95,9 @@ docker compose -f .docker/docker-compose.yml run --rm sim       # sim_race + RVi
 docker compose -f .docker/docker-compose.yml run --rm shell     # shell with `unicorn` already entered
 ```
 
+VS Code: `.devcontainer/sim-docker/` opens this image as a dev container (checkout
+mounted live; "Dev Containers: Reopen in Container" -> "UNICORN sim (Docker image)").
+
 Windows: install WSL2 + Ubuntu, then Docker (Engine inside WSL, or Docker Desktop
 with WSL integration) and run the commands above inside WSL; WSLg shows RViz as a
 normal window. Details: [`.docker/README.md`](.docker/README.md).
