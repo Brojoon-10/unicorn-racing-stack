@@ -23,6 +23,7 @@ Pick one install path — both give you the same `unicorn` environment.
 [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension, and Docker:
 - Windows: install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and start it once, plus [Git](https://git-scm.com/download/win)
   (if VS Code was already open before installing Docker Desktop, close **all** VS Code windows and start it again — otherwise it cannot find `docker-credential-desktop` and the image pull fails)
+  (if WSL also has a distro such as Ubuntu, its time sync fights the WSL clock and steps the clock back by seconds every ~30 s → the sim freezes for seconds. Run once: `wsl -d <distro> -u root -- systemctl disable --now systemd-timesyncd`)
 - Linux: [Docker Engine](https://docs.docker.com/engine/install/)
 
 **1. clone**
