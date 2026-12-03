@@ -1,3 +1,4 @@
+AEB_thres: 0.2
 KD: 0.05
 KD_for_speed: 0.2
 KI: 0.0
@@ -35,5 +36,6 @@ trailing_d_gain: 0.2
 trailing_gap: 1.0
 trailing_i_gain: 0.0
 trailing_p_gain: 1.5
+trailing_vel_gain: 0.25
 v_max: 8.0
 velocity_step: 0.5
