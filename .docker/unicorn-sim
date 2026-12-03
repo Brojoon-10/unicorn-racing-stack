@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# unicorn-sim — run the sim image (registered as an alias by setup_docker_sim.sh).
+#   unicorn-sim [map]   simulator + race stack + RViz pitwall (default map ifac_roboracer)
+#   unicorn-sim shell   interactive shell in the image (`unicorn` env entered)
+#   unicorn-sim smoke   headless end-to-end smoke test
+#   unicorn-sim build   rebuild the image (after git pull)
+set -e
+HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+COMPOSE="$HERE/docker-compose.yml"
+if docker info >/dev/null 2>&1; then D=(docker); else D=(sudo docker); fi
+
+case "${1:-}" in
+  build) exec "${D[@]}" compose -f "$COMPOSE" build build ;;
+  smoke) exec "${D[@]}" compose -f "$COMPOSE" run --rm smoke ;;
+  shell) SVC=shell ;;
+  -h|--help) sed -n 2,6p "$0"; exit 0 ;;
+  *) SVC=sim; export MAP="${1:-ifac_roboracer}" ;;
+esac
+
+# RViz on a native X11 desktop needs local X access (WSLg does not).
+command -v xhost >/dev/null 2>&1 && [ -n "$DISPLAY" ] && xhost +local: >/dev/null 2>&1 || true
+exec "${D[@]}" compose -f "$COMPOSE" run --rm "$SVC"

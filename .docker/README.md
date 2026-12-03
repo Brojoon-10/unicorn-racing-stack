@@ -24,7 +24,7 @@ docker compose -f .docker/docker-compose.yml run --rm smoke     # headless smoke
 
 xhost +local:                                                   # Linux X11, once per session
 docker compose -f .docker/docker-compose.yml run --rm sim       # sim_race + RViz pitwall
-MAP=hangar docker compose -f .docker/docker-compose.yml run --rm sim
+MAP=f docker compose -f .docker/docker-compose.yml run --rm sim
 docker compose -f .docker/docker-compose.yml run --rm shell     # shell, `unicorn` already entered
 ```
 
