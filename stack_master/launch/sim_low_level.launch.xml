@@ -24,6 +24,10 @@
   <arg name="virtual"        default="true"  description="Inject virtual opponent/obstacles into the perception stack"/>
   <arg name="opp_speed_mode"  default="ratio" description="Opponent Path speed: ratio (raceline speed x opp_speed_ratio) | abs (m/s cap, panel +/-)"/>
   <arg name="opp_speed_ratio" default="0.8"   description="Opponent speed as a ratio of the raceline (ego target) speed"/>
+  <!-- sim defaults (same as the pitwall panel buttons at startup; the panel toggles them live) -->
+  <arg name="ego_lidar"   default="false" description="Simulate the ego lidar (/scan). Off = faster sim"/>
+  <arg name="opp_lidar"   default="false" description="Simulate the opponent lidar (FTG mode turns it on by itself)"/>
+  <arg name="inject_mode" default="merge" description="Virtual opponent injection: merge (into tracking) | overlay (into /scan)"/>
 
   <!-- map paths (simulator + virtual_perception) -->
   <let name="maps_dir" value="$(find-pkg-share stack_master)/maps"/>
@@ -38,6 +42,11 @@
     <arg name="map_yaml_path" value="$(var map_path).yaml"/>
     <arg name="ego_scan_out"  value="$(var gym_scan_out)"/>
   </include>
+
+  <!-- gym_bridge starts with both lidars on and only exposes the panel's toggle
+       topics, so send the default once it is subscribed (same message as the button). -->
+  <executable cmd="ros2 topic pub -w 1 --once /sim/ego_lidar_enable std_msgs/msg/Bool '{data: false}'"
+              output="log" unless="$(var ego_lidar)"/>
 
   <!-- per-map ego start pose: maps/<map>/sim_spawn.yaml (x, y, yaw) moves the ego
        there once the bridge is up; maps without the file keep sim.yaml's sx/sy. -->
@@ -59,7 +68,11 @@
       <param name="map_path"       value="$(var map_path).yaml"/>
       <param name="ego_odom_topic" value="/car_state/odom"/>
       <param name="start_with_opp" value="false"/>
+      <param name="opp_lidar_default_on" value="$(var opp_lidar)"/>
     </node>
+    <!-- subscribers: gym_bridge + opponent_vehicle -->
+    <executable cmd="ros2 topic pub -w 2 --once /sim/opp_lidar_enable std_msgs/msg/Bool '{data: false}'"
+                output="log" unless="$(var opp_lidar)"/>
 
     <!-- opponent driver (Manual / Path / FTG); Path speed = raceline speed x ratio -->
     <node pkg="stack_master" exec="opponent_controller_ratio.py" name="opponent_controller" output="screen">
@@ -77,10 +90,13 @@
       <param name="in_topic"       value="/scan_raw"/>
       <param name="out_topic"      value="/scan"/>
       <param name="ego_odom_topic" value="/car_state/odom"/>
+      <param name="inject_mode"    value="$(var inject_mode)"/>
     </node>
 
     <!-- seam #2 (object): virtual obstacles into the tracking output -->
-    <node pkg="virtual_perception" exec="tracking_merger" name="tracking_merger" output="screen"/>
+    <node pkg="virtual_perception" exec="tracking_merger" name="tracking_merger" output="screen">
+      <param name="inject_mode" value="$(var inject_mode)"/>
+    </node>
   </group>
 
   <!-- ========== KEYBOARD TELEOP SOURCE ========== -->

@@ -97,8 +97,8 @@ if [ $# -gt 0 ]; then
     run_one $spec || rc=1
   done
 else
-  run_one lowlevel stack_master sim_low_level.launch.xml map:=f || rc=1
-  run_one race     stack_master sim_race.launch.xml      map:=f || rc=1
+  run_one lowlevel stack_master sim_low_level.launch.xml map:=f ego_lidar:=true || rc=1
+  run_one race     stack_master sim_race.launch.xml      map:=f ego_lidar:=true || rc=1
 fi
 
 echo "================================"

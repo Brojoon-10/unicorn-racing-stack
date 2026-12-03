@@ -97,12 +97,13 @@ PitwallPanel::PitwallPanel(QWidget * parent)
 
   layout->addWidget(new QLabel("LiDAR (off = faster sim):"));
   auto * lidar_row = new QHBoxLayout;
-  ego_lidar_btn_ = new QPushButton("Ego LiDAR: ON");
-  opp_lidar_btn_ = new QPushButton("Opp LiDAR: ON");
+  // startup state = sim_low_level.launch.xml defaults (ego_lidar / opp_lidar false)
+  ego_lidar_btn_ = new QPushButton("Ego LiDAR: OFF");
+  opp_lidar_btn_ = new QPushButton("Opp LiDAR: OFF");
   ego_lidar_btn_->setCheckable(true);
   opp_lidar_btn_->setCheckable(true);
-  ego_lidar_btn_->setChecked(true);
-  opp_lidar_btn_->setChecked(true);
+  ego_lidar_btn_->setChecked(false);
+  opp_lidar_btn_->setChecked(false);
   lidar_row->addWidget(ego_lidar_btn_);
   lidar_row->addWidget(opp_lidar_btn_);
   layout->addLayout(lidar_row);
@@ -113,8 +114,8 @@ PitwallPanel::PitwallPanel(QWidget * parent)
   tracking_merge_btn_ = new QPushButton("Tracking Merge");
   scan_overlay_btn_->setCheckable(true);
   tracking_merge_btn_->setCheckable(true);
-  scan_overlay_btn_->setChecked(true);    // default seam = overlay (matches node default)
-  tracking_merge_btn_->setChecked(false);
+  scan_overlay_btn_->setChecked(false);   // default seam = merge (sim_low_level inject_mode)
+  tracking_merge_btn_->setChecked(true);
   vp_row->addWidget(scan_overlay_btn_);
   vp_row->addWidget(tracking_merge_btn_);
   layout->addLayout(vp_row);

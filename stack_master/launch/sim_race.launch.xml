@@ -23,6 +23,9 @@
   <arg name="virtual"    default="true" description="Inject a virtual opponent + static obstacles (scan overlay + tracking_merger)"/>
   <arg name="opp_speed_mode"  default="ratio" description="Opponent Path speed: ratio (raceline speed x opp_speed_ratio) | abs (m/s cap)"/>
   <arg name="opp_speed_ratio" default="0.8"   description="Opponent speed as a ratio of the raceline (ego target) speed"/>
+  <arg name="ego_lidar"   default="false" description="Simulate the ego lidar (/scan). Off = faster sim"/>
+  <arg name="opp_lidar"   default="false" description="Simulate the opponent lidar (FTG mode turns it on by itself)"/>
+  <arg name="inject_mode" default="merge" description="Virtual opponent injection: merge (into tracking) | overlay (into /scan)"/>
   <arg name="ot_planner" default="lane_change"
        description="Overtake planner to run and listen to: lane_change (lane_change_planner) or sqp (sqp_planner)"/>
   <arg name="control_topic" default="/local_waypoints"
@@ -32,7 +35,7 @@
   <!-- SIM config folder (racecar_f110.ini + veh_dyn_info). Folder name == racecar_version. -->
   <let name="racecar_version" value="SIM"/>
   <!-- virtual_perception injection seam is chosen at RUNTIME from the Sim Control
-       panel (/vp/inject_mode: overlay | merge; default 'overlay'). In BOTH modes
+       panel (/vp/inject_mode: overlay | merge; default 'merge'). In BOTH modes
        tracking publishes /tracking/obstacles_raw and tracking_merger owns
        /tracking/obstacles (passes the real tracking through, and adds the virtual
        objects ONLY in 'merge' mode). -->
