@@ -135,27 +135,77 @@ ros2 launch stack_master sim_race.launch.xml map:=f          # 다른 맵
 | `virtual` | `true` | 가상 상대차·장애물 주입 (`false`면 시뮬 라이다 그대로) |
 | `ot_planner` | `lane_change` | 추월 플래너 (`lane_change` / `sqp`) |
 
-### 주행 시작
+### RViz 조작 가이드
 
-차는 정지 상태로 시작합니다. pitwall 패널 **Ego control**에서 입력 장치를 고른 뒤:
+조작은 RViz 상단 **툴바**(지도 위를 클릭하는 도구)와 오른쪽 **pitwall 패널**(버튼)로 합니다.
+
+![툴바](docs/guide/toolbar.png)
+
+| | 툴바 도구 | 용도 |
+|---|---|---|
+| ① | **2D Pose Estimate** | ego(내 차) 위치 옮기기 |
+| ② | **2D Goal Pose** | 상대차 놓기 / 옮기기 |
+| ③ | **Publish Point** | 정적 장애물 놓기 |
+
+<img src="docs/guide/panel.png" width="320" align="right"/>
+
+| | pitwall 패널 | 용도 |
+|---|---|---|
+| ① | **STATE** | 상태머신 상태 (GB_TRACK, TRAILING, OVERTAKE …) |
+| ② | **Telemetry** | 랩 타임 등 이벤트 로그 |
+| ③ | **Ego control** | ego 입력 장치: **Joy** / **Keyboard** |
+| ④ | **Remove opponent** / **Clear static obstacles** | 상대차 제거 / 정적 장애물 전부 삭제 |
+| ⑤ | **Manual** / **Path** / **FTG** | 상대차 주행 방식 |
+| ⑥ | **Ego LiDAR** / **Opp LiDAR** | 라이다 끄기 (시뮬이 빨라짐) |
+| ⑦ | **LiDAR Overlay** / **Tracking Merge** | 가상 상대차를 스캔에 그려 넣을지 / 추적 결과에 합칠지 |
+| ⑧ | **Opp speed − / +** | 상대차 속도 상한 ±0.5 m/s (기본 2.0 m/s) |
+
+<br clear="right"/>
+
+#### 1. 실행 직후
+
+![실행 직후](docs/guide/01_start.png)
+
+① 상태가 표시되고, ③ 차는 맵 시작점에 **정지 상태**로 놓입니다. 출발은 ② **Ego control**에서 합니다(5단계).
+
+#### 2. ego 위치 바꾸기
+
+![ego 위치](docs/guide/02_ego_pose.png)
+
+① **2D Pose Estimate** 클릭 → 트랙 위 원하는 지점을 **누른 채 진행 방향으로 드래그**하고 놓습니다 → ② 차가 그 자리, 그 방향으로 옮겨집니다.
+
+#### 3. 상대차 놓기
+
+![상대차 놓기](docs/guide/03_opp_spawn.png)
+
+① **2D Goal Pose** 클릭 → 같은 방법(누르고 방향으로 드래그)으로 놓습니다 → ② 상대차가 생깁니다. 이미 있으면 그 자리로 옮겨집니다.
+
+#### 4. 상대차 출발
+
+![상대차 출발](docs/guide/04_opp_start.png)
+
+① **Path**를 누르면 상대차가 raceline을 따라 출발합니다. **FTG**는 라이다 기반 gap-follow 주행, **Manual**은 정지(키보드 조작 대기)입니다.
+② **Opp speed − / +**로 속도 상한을 0.5 m/s씩 조절합니다(기본 2.0 m/s, Path에서는 raceline 속도와 상한 중 작은 값).
+
+Manual 상태에서 키보드로 상대차 조작:
+`ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=/opp_cmd_vel`
+
+#### 5. ego 출발
+
+![ego 출발](docs/guide/05_ego_start.png)
+
+① **Ego control**에서 입력 장치를 고릅니다.
 
 - **Keyboard**: `A` 자율주행 · `H` 수동주행 · 방향키 조작 · `Space` 정지
-- **Joy**: 조이패드 버튼으로 같은 전환
+- **Joy**: 조이패드의 자율/수동 버튼으로 같은 전환
 
-### pitwall 패널 (RViz)
+② 자율주행이 시작되면 상태가 바뀝니다. 상대차를 만나면 TRAILING(따라가기) → OVERTAKE(추월)로 넘어갑니다.
 
-| 기능 | 방법 |
-|---|---|
-| 상대차 생성·이동 | 상단 툴바 **2D Goal Pose**로 위치와 방향 지정 |
-| 상대차 주행 방식 | **Manual** / **Path**(raceline 추종) / **FTG** |
-| 상대차 속도 | **Opp speed + / −** |
-| 상대차 제거 | **Remove opponent** |
-| 정적 장애물 | **Publish Point**로 클릭 → **Clear static obstacles**로 전체 삭제 |
-| 가상 인지 주입 방식 | **LiDAR Overlay**(스캔에 그려 넣음) / **Tracking Merge**(추적 결과에 합침) |
-| 라이다 끄기 (시뮬 가속) | **Ego LiDAR** / **Opp LiDAR** |
-| 상태 | 상단 **STATE** 배너, **Telemetry** 로그 |
+#### 6. 정적 장애물
 
-수동 상대차 조작(Manual): `ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=/opp_cmd_vel`
+![정적 장애물](docs/guide/06_obstacle.png)
+
+① **Publish Point** 클릭 → 트랙 위를 클릭하면 ② 장애물이 생깁니다(여러 개 가능). ③ **Clear static obstacles**로 전부 지웁니다.
 
 ### 맵
 

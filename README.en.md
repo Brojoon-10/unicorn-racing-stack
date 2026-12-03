@@ -136,27 +136,78 @@ ros2 launch stack_master sim_race.launch.xml map:=f          # another map
 | `virtual` | `true` | inject the virtual opponent / obstacles (`false` = raw sim lidar) |
 | `ot_planner` | `lane_change` | overtaking planner (`lane_change` / `sqp`) |
 
-### Start driving
+### RViz guide
 
-The car starts stopped. Pick the input in the pitwall panel under **Ego control**, then:
+You drive everything from the RViz **toolbar** (tools you click on the map) and the
+**pitwall panel** on the right (buttons).
+
+![toolbar](docs/guide/toolbar.png)
+
+| | toolbar tool | use |
+|---|---|---|
+| ① | **2D Pose Estimate** | move the ego car |
+| ② | **2D Goal Pose** | place / move the opponent |
+| ③ | **Publish Point** | place a static obstacle |
+
+<img src="docs/guide/panel.png" width="320" align="right"/>
+
+| | pitwall panel | use |
+|---|---|---|
+| ① | **STATE** | state machine state (GB_TRACK, TRAILING, OVERTAKE …) |
+| ② | **Telemetry** | event log (lap times, …) |
+| ③ | **Ego control** | ego input: **Joy** / **Keyboard** |
+| ④ | **Remove opponent** / **Clear static obstacles** | remove the opponent / all static obstacles |
+| ⑤ | **Manual** / **Path** / **FTG** | opponent driver |
+| ⑥ | **Ego LiDAR** / **Opp LiDAR** | lidar off (faster sim) |
+| ⑦ | **LiDAR Overlay** / **Tracking Merge** | draw the virtual opponent into the scan / merge it into tracking |
+| ⑧ | **Opp speed − / +** | opponent speed cap ±0.5 m/s (default 2.0 m/s) |
+
+<br clear="right"/>
+
+#### 1. After launch
+
+![after launch](docs/guide/01_start.png)
+
+① shows the state; ③ the car sits **stopped** at the map's start point. You start it from ② **Ego control** (step 5).
+
+#### 2. Move the ego car
+
+![ego pose](docs/guide/02_ego_pose.png)
+
+① click **2D Pose Estimate** → on the track, **press and drag in the driving direction**, then release → ② the car is moved there, facing that way.
+
+#### 3. Place the opponent
+
+![opponent](docs/guide/03_opp_spawn.png)
+
+① click **2D Goal Pose** → place it the same way (press, drag the heading) → ② the opponent appears; if it already exists it is moved there.
+
+#### 4. Start the opponent
+
+![opponent start](docs/guide/04_opp_start.png)
+
+① **Path** makes the opponent drive the raceline. **FTG** is lidar gap-following, **Manual** stops it (waits for teleop).
+② **Opp speed − / +** changes its speed cap in 0.5 m/s steps (default 2.0 m/s; on Path it drives the smaller of the raceline speed and the cap).
+
+Keyboard teleop in Manual:
+`ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=/opp_cmd_vel`
+
+#### 5. Start the ego car
+
+![ego start](docs/guide/05_ego_start.png)
+
+① pick the input under **Ego control**:
 
 - **Keyboard**: `A` autonomous · `H` manual · arrow keys drive · `Space` stop
-- **Joy**: the same switch with gamepad buttons
+- **Joy**: the same switch with the gamepad's auto / manual buttons
 
-### Pitwall panel (RViz)
+② once autonomous, the state changes; behind the opponent it goes TRAILING → OVERTAKE.
 
-| what | how |
-|---|---|
-| spawn / move the opponent | **2D Goal Pose** tool in the top toolbar (position + heading) |
-| opponent driver | **Manual** / **Path** (follows the raceline) / **FTG** |
-| opponent speed | **Opp speed + / −** |
-| remove the opponent | **Remove opponent** |
-| static obstacles | click with **Publish Point** → **Clear static obstacles** removes all |
-| virtual perception injection | **LiDAR Overlay** (drawn into the scan) / **Tracking Merge** (merged into tracking) |
-| lidar off (faster sim) | **Ego LiDAR** / **Opp LiDAR** |
-| status | **STATE** banner, **Telemetry** feed |
+#### 6. Static obstacles
 
-Opponent teleop (Manual): `ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=/opp_cmd_vel`
+![static obstacle](docs/guide/06_obstacle.png)
+
+① click **Publish Point** → click on the track → ② an obstacle appears (add as many as you like). ③ **Clear static obstacles** removes them all.
 
 ### Maps
 
