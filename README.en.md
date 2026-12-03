@@ -147,28 +147,26 @@ ros2 launch stack_master sim_race.launch.xml map:=f          # another map
 You drive everything from the RViz **toolbar** (tools you click on the map) and the
 **pitwall panel** on the right (buttons).
 
-![toolbar](docs/guide/toolbar.png)
+<img src="docs/guide/toolbar.png" width="860" alt="toolbar"/>
 
-| | toolbar tool | use |
-|---|---|---|
-| ① | **2D Pose Estimate** | move the ego car |
-| ② | **2D Goal Pose** | place / move the opponent |
-| ③ | **Publish Point** | place a static obstacle |
+<table>
+<tr><th width="40"></th><th width="250">toolbar tool</th><th width="488">use</th></tr>
+<tr><td align="center">①</td><td><b>2D Pose Estimate</b></td><td>move the ego car</td></tr>
+<tr><td align="center">②</td><td><b>2D Goal Pose</b></td><td>place / move the opponent</td></tr>
+<tr><td align="center">③</td><td><b>Publish Point</b></td><td>place a static obstacle</td></tr>
+</table>
 
-<img src="docs/guide/panel.png" width="320" align="right"/>
-
-| | pitwall panel | use |
-|---|---|---|
-| ① | **STATE** | state machine state (GB_TRACK, TRAILING, OVERTAKE …) |
-| ② | **Telemetry** | event log (lap times, …) |
-| ③ | **Ego control** | ego input: **Joy** / **Keyboard** |
-| ④ | **Remove opponent** / **Clear static obstacles** | remove the opponent / all static obstacles |
-| ⑤ | **Manual** / **Path** / **FTG** | opponent driver |
-| ⑥ | **Ego LiDAR** / **Opp LiDAR** | lidar off (faster sim) |
-| ⑦ | **LiDAR Overlay** / **Tracking Merge** | draw the virtual opponent into the scan / merge it into tracking |
-| ⑧ | **Opp speed − / +** | opponent speed cap ±0.5 m/s (default 2.0 m/s) |
-
-<br clear="right"/>
+<table>
+<tr><td rowspan="9" width="240" valign="top"><img src="docs/guide/panel.png" width="240" alt="pitwall panel"/></td><th width="30"></th><th width="190">pitwall panel</th><th width="291">use</th></tr>
+<tr><td align="center">①</td><td><b>STATE</b></td><td>state machine state<br>(GB_TRACK, TRAILING, OVERTAKE …)</td></tr>
+<tr><td align="center">②</td><td><b>Telemetry</b></td><td>event log (lap times, …)</td></tr>
+<tr><td align="center">③</td><td><b>Ego control</b></td><td>ego input: <b>Joy</b> / <b>Keyboard</b></td></tr>
+<tr><td align="center">④</td><td><b>Remove opponent</b><br><b>Clear static obstacles</b></td><td>remove the opponent<br>remove all static obstacles</td></tr>
+<tr><td align="center">⑤</td><td><b>Manual</b> / <b>Path</b> / <b>FTG</b></td><td>opponent driver</td></tr>
+<tr><td align="center">⑥</td><td><b>Ego LiDAR</b> / <b>Opp LiDAR</b></td><td>lidar off (faster sim)</td></tr>
+<tr><td align="center">⑦</td><td><b>LiDAR Overlay</b><br><b>Tracking Merge</b></td><td>draw the virtual opponent into the scan<br>merge it into tracking</td></tr>
+<tr><td align="center">⑧</td><td><b>Opp speed − / +</b></td><td>opponent speed ratio ±0.05<br>(default ×0.8 of the ego speed; current value shown next to the buttons)</td></tr>
+</table>
 
 #### 1. After launch
 

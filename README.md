@@ -145,28 +145,26 @@ ros2 launch stack_master sim_race.launch.xml map:=f          # 다른 맵
 
 조작은 RViz 상단 **툴바**(지도 위를 클릭하는 도구)와 오른쪽 **pitwall 패널**(버튼)로 합니다.
 
-![툴바](docs/guide/toolbar.png)
+<img src="docs/guide/toolbar.png" width="860" alt="toolbar"/>
 
-| | 툴바 도구 | 용도 |
-|---|---|---|
-| ① | **2D Pose Estimate** | ego(내 차) 위치 옮기기 |
-| ② | **2D Goal Pose** | 상대차 놓기 / 옮기기 |
-| ③ | **Publish Point** | 정적 장애물 놓기 |
+<table>
+<tr><th width="40"></th><th width="250">툴바 도구</th><th width="488">용도</th></tr>
+<tr><td align="center">①</td><td><b>2D Pose Estimate</b></td><td>ego(내 차) 위치 옮기기</td></tr>
+<tr><td align="center">②</td><td><b>2D Goal Pose</b></td><td>상대차 놓기 / 옮기기</td></tr>
+<tr><td align="center">③</td><td><b>Publish Point</b></td><td>정적 장애물 놓기</td></tr>
+</table>
 
-<img src="docs/guide/panel.png" width="320" align="right"/>
-
-| | pitwall 패널 | 용도 |
-|---|---|---|
-| ① | **STATE** | 상태머신 상태 (GB_TRACK, TRAILING, OVERTAKE …) |
-| ② | **Telemetry** | 랩 타임 등 이벤트 로그 |
-| ③ | **Ego control** | ego 입력 장치: **Joy** / **Keyboard** |
-| ④ | **Remove opponent** / **Clear static obstacles** | 상대차 제거 / 정적 장애물 전부 삭제 |
-| ⑤ | **Manual** / **Path** / **FTG** | 상대차 주행 방식 |
-| ⑥ | **Ego LiDAR** / **Opp LiDAR** | 라이다 끄기 (시뮬이 빨라짐) |
-| ⑦ | **LiDAR Overlay** / **Tracking Merge** | 가상 상대차를 스캔에 그려 넣을지 / 추적 결과에 합칠지 |
-| ⑧ | **Opp speed − / +** | 상대차 속도 상한 ±0.5 m/s (기본 2.0 m/s) |
-
-<br clear="right"/>
+<table>
+<tr><td rowspan="9" width="240" valign="top"><img src="docs/guide/panel.png" width="240" alt="pitwall 패널"/></td><th width="30"></th><th width="190">pitwall 패널</th><th width="291">용도</th></tr>
+<tr><td align="center">①</td><td><b>STATE</b></td><td>상태머신 상태<br>(GB_TRACK, TRAILING, OVERTAKE …)</td></tr>
+<tr><td align="center">②</td><td><b>Telemetry</b></td><td>랩 타임 등 이벤트 로그</td></tr>
+<tr><td align="center">③</td><td><b>Ego control</b></td><td>ego 입력 장치: <b>Joy</b> / <b>Keyboard</b></td></tr>
+<tr><td align="center">④</td><td><b>Remove opponent</b><br><b>Clear static obstacles</b></td><td>상대차 제거<br>정적 장애물 전부 삭제</td></tr>
+<tr><td align="center">⑤</td><td><b>Manual</b> / <b>Path</b> / <b>FTG</b></td><td>상대차 주행 방식</td></tr>
+<tr><td align="center">⑥</td><td><b>Ego LiDAR</b> / <b>Opp LiDAR</b></td><td>라이다 끄기 (시뮬이 빨라짐)</td></tr>
+<tr><td align="center">⑦</td><td><b>LiDAR Overlay</b><br><b>Tracking Merge</b></td><td>가상 상대차를 스캔에 넣기<br>추적 결과에 합치기</td></tr>
+<tr><td align="center">⑧</td><td><b>Opp speed − / +</b></td><td>상대차 속도 배율 ±0.05<br>(기본 ego 속도의 ×0.8, 현재 값은 버튼 옆에 표시)</td></tr>
+</table>
 
 #### 1. 실행 직후
 

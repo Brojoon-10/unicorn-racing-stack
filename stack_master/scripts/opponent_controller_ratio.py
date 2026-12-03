@@ -10,9 +10,12 @@ left untouched) and is launched in its place by sim_low_level.launch.xml.
 
 The pitwall panel's "Opp speed - / +" buttons (/sim/opp_speed_delta) change the
 ratio by +-ratio_step in ratio mode, and the m/s cap in abs mode. Every change is
-shown in the panel's Telemetry box. Manual / FTG modes are unchanged.
+shown next to the buttons (/sim/opp_speed_setting, latched) and in the Telemetry
+box. Manual / FTG modes are unchanged.
 """
 import rclpy
+from rclpy.qos import QoSProfile, DurabilityPolicy
+from std_msgs.msg import String
 import pitwall
 from virtual_perception.opponent_controller import OpponentController
 
@@ -30,12 +33,22 @@ class RatioOpponentController(OpponentController):
             self.get_logger().warn(f"speed_mode '{self.speed_mode}' unknown -> ratio")
             self.speed_mode = 'ratio'
         pitwall.init(self)
+        # current setting for the pitwall panel ("x0.80" / "2.0 m/s"); latched so a
+        # panel that starts later still gets it
+        qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self._setting_pub = self.create_publisher(String, '/sim/opp_speed_setting', qos)
+        self._publish_setting()
         self.get_logger().info(f'[OpponentController] speed: {self._speed_text()}')
 
     def _speed_text(self):
         if self.speed_mode == 'ratio':
             return f'x{self.speed_ratio:.2f} of raceline speed'
         return f'cap {self.max_speed:.1f} m/s'
+
+    def _publish_setting(self):
+        short = (f'x{self.speed_ratio:.2f}' if self.speed_mode == 'ratio'
+                 else f'{self.max_speed:.1f} m/s')
+        self._setting_pub.publish(String(data=short))
 
     # panel "Opp speed - / +"
     def _speed_cb(self, msg):
@@ -44,6 +57,7 @@ class RatioOpponentController(OpponentController):
             self.speed_ratio = round(min(1.5, max(0.05, self.speed_ratio + step)), 2)
         else:
             super()._speed_cb(msg)
+        self._publish_setting()
         self.get_logger().info(f'[OpponentController] speed: {self._speed_text()}')
         pitwall.event(f'opp speed {self._speed_text()}')
 

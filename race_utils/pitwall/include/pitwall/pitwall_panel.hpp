@@ -34,10 +34,12 @@ Q_SIGNALS:
   // marshals it onto the Qt GUI thread — touching widgets off-thread is unsafe.
   void stateReceived(const QString & state);
   void telemetryReceived(const QString & line);
+  void speedSettingReceived(const QString & setting);
 
 private Q_SLOTS:
   void onStateUpdate(const QString & state);
   void onTelemetry(const QString & line);
+  void onSpeedSetting(const QString & setting);
   void onRemoveOpponent();
   void onClearObstacles();
   void onSpeedUp();
@@ -72,6 +74,8 @@ private:
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr state_sub_;
   // pitwall important-events feed -> telemetry box
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr events_sub_;
+  // opponent speed setting ("x0.80" / "2.0 m/s", latched) -> label next to -/+
+  rclcpp::Subscription<std_msgs::msg::String>::SharedPtr speed_setting_sub_;
   QPushButton * ego_lidar_btn_ {nullptr};
   QPushButton * opp_lidar_btn_ {nullptr};
   QPushButton * scan_overlay_btn_ {nullptr};
@@ -83,6 +87,7 @@ private:
   QPlainTextEdit * telemetry_log_ {nullptr}; // terminal-like live telemetry feed
   QString last_state_;
   QLabel * status_label_ {nullptr};
+  QLabel * speed_value_label_ {nullptr};
   double speed_step_ {0.5};
 };
 

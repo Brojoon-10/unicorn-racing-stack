@@ -121,6 +121,10 @@ PitwallPanel::PitwallPanel(QWidget * parent)
 
   auto * speed_row = new QHBoxLayout;
   speed_row->addWidget(new QLabel("Opp speed:"));
+  speed_value_label_ = new QLabel("-");
+  speed_value_label_->setStyleSheet("font-weight:bold;");
+  speed_row->addWidget(speed_value_label_);
+  speed_row->addStretch();
   auto * down_btn = new QPushButton("-");
   auto * up_btn = new QPushButton("+");
   down_btn->setMaximumWidth(40);
@@ -134,6 +138,7 @@ PitwallPanel::PitwallPanel(QWidget * parent)
   // ROS callbacks (subscription thread) -> GUI thread via queued connection.
   connect(this, &PitwallPanel::stateReceived, this, &PitwallPanel::onStateUpdate);
   connect(this, &PitwallPanel::telemetryReceived, this, &PitwallPanel::onTelemetry);
+  connect(this, &PitwallPanel::speedSettingReceived, this, &PitwallPanel::onSpeedSetting);
 
   connect(remove_btn, &QPushButton::clicked, this, &PitwallPanel::onRemoveOpponent);
   connect(clear_obs_btn, &QPushButton::clicked, this, &PitwallPanel::onClearObstacles);
@@ -178,6 +183,13 @@ void PitwallPanel::onInitialize()
     [this](const std_msgs::msg::String::SharedPtr msg) {
       Q_EMIT telemetryReceived(QString::fromStdString(msg->data));
     });
+
+  // opponent controller's current speed setting (latched: transient_local)
+  speed_setting_sub_ = node_->create_subscription<std_msgs::msg::String>(
+    "/sim/opp_speed_setting", rclcpp::QoS(1).transient_local(),
+    [this](const std_msgs::msg::String::SharedPtr msg) {
+      Q_EMIT speedSettingReceived(QString::fromStdString(msg->data));
+    });
 }
 
 void PitwallPanel::onStateUpdate(const QString & state)
@@ -210,6 +222,11 @@ void PitwallPanel::onTelemetry(const QString & line)
   }
 }
 
+void PitwallPanel::onSpeedSetting(const QString & setting)
+{
+  if (speed_value_label_) {speed_value_label_->setText(setting);}
+}
+
 void PitwallPanel::onRemoveOpponent()
 {
   if (remove_pub_) {
@@ -233,8 +250,7 @@ void PitwallPanel::publishSpeedDelta(float delta)
   msg.data = delta;
   speed_pub_->publish(msg);
   if (status_label_) {
-    status_label_->setText(QString("Opp speed %1%2 m/s")
-      .arg(delta >= 0 ? "+" : "").arg(static_cast<double>(delta)));
+    status_label_->setText(delta >= 0 ? "Opp speed +" : "Opp speed -");
   }
 }
 
