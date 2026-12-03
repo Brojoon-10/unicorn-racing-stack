@@ -19,22 +19,43 @@ Pick one install path — both give you the same `unicorn` environment.
 <details>
 <summary><b>A. Docker (VS Code Dev Container)</b></summary>
 
-**0. prerequisites** — [VS Code](https://code.visualstudio.com/) with the
-[Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension, and Docker:
-- Windows: install [Docker Desktop](https://www.docker.com/products/docker-desktop/) and start it once, plus [Git](https://git-scm.com/download/win)
-  (if VS Code was already open before installing Docker Desktop, close **all** VS Code windows and start it again — otherwise it cannot find `docker-credential-desktop` and the image pull fails)
-  (if WSL also has a distro such as Ubuntu, its time sync fights the WSL clock and steps it back by seconds every ~30 s, freezing the sim for that long → the Dev Container / `setup_docker_sim.bat` turn it off automatically on start: `.docker/wsl_time_fix.ps1`)
-- Linux: [Docker Engine](https://docs.docker.com/engine/install/)
+**0. prerequisites (once)**
 
-**1. clone**
+Windows — install in this order, all with the default options.
+
+1. [Git](https://git-scm.com/download/win)
+2. [Docker Desktop](https://www.docker.com/products/docker-desktop/) → start it → accept the terms.
+   Ready when it shows **Engine running** at the bottom left (reboot if the installer asks).
+   Docker Desktop turns on WSL 2 by itself.
+3. [VS Code](https://code.visualstudio.com/) → Extensions tab (`Ctrl+Shift+X`) → search **Dev Containers** (Microsoft) → Install
+4. If VS Code was already open **before** Docker Desktop was installed: **File → Exit** (closes every window) and start it again
+   (otherwise VS Code cannot find docker and the image pull fails)
+
+Linux — [Docker Engine](https://docs.docker.com/engine/install/) (add your user to the `docker` group), [VS Code](https://code.visualstudio.com/) + the **Dev Containers** extension.
+
+**1. clone — where**
+
+Any folder, e.g. `C:\Users\<name>\repos` (better not a OneDrive-synced Desktop/Documents folder).
+Open a terminal there (PowerShell on Windows):
 
 ```bash
 git clone --recursive -b sim_deploy_ros2 https://github.com/Brojoon-10/unicorn-racing-stack.git
 ```
 
-**2. open in the container** — open the cloned folder in VS Code, `F1` →
-`Dev Containers: Reopen in Container` → **UNICORN sim (Windows)** or **UNICORN sim (Linux)**.
-The first time builds the image (15–20 min). That is the whole install.
+→ this creates `unicorn-racing-stack`. **That is the folder to open in VS Code** (the one that contains `.devcontainer`).
+
+**2. open in the container**
+
+1. VS Code → **File → Open Folder** → the `unicorn-racing-stack` folder above (this folder, not its parent or a subfolder)
+2. `Ctrl+Shift+P` → **Dev Containers: Reopen in Container**
+   (or click "Reopen in Container" if VS Code offers it at the bottom right)
+3. pick **UNICORN sim (Windows)** on Windows, **UNICORN sim (Linux)** on Linux
+4. the first time it builds the image (15-20 min); **show log** in the bottom-right notification shows the progress.
+   When done, the bottom left shows `Dev Container: UNICORN sim (...)`.
+
+- Next time: open the same folder and do step 2 — it starts at once, no rebuild.
+- If "No Python found … install uv" pops up, click **Cancel** (it appears before the extension finds the env; harmless).
+- Windows: a WSL distro's own time sync (it freezes the sim for seconds) is turned off automatically when the container opens (`.docker/wsl_time_fix.ps1`).
 
 **3. run** — the VS Code terminal is already inside the container, in the `unicorn` env.
 
@@ -42,9 +63,18 @@ The first time builds the image (15–20 min). That is the whole install.
 ros2 launch stack_master sim_race.launch.xml
 ```
 
-- Windows: the RViz window opens on the Windows desktop (no X server to install).
-- Linux: run `xhost +local:` once per login in a host terminal so RViz can open.
-- The source is mounted into the container: Python / launch / config edits are live; run `cbuild` after C++ changes.
+- Windows: the RViz window opens on the Windows desktop (no X server needed).
+- Linux: run `xhost +local:` once per login on the host, otherwise the RViz window cannot open.
+
+**updating / editing the code**
+
+```bash
+git pull                     # in the container terminal (the source folder is mounted)
+cbuild <pkg> [...]           # build the changed packages + re-source (plain cbuild = everything)
+```
+
+- launch files and configs (yaml, rviz) are linked to the source and apply without a build; after editing code (C++/Python) run `cbuild`.
+- if `.docker/Dockerfile` or `environment.yml` changed: `Ctrl+Shift+P` → **Dev Containers: Rebuild Container**.
 
 <details>
 <summary>without VS Code (scripts)</summary>

@@ -18,22 +18,43 @@ f1tenth_gym 시뮬레이터에서 바로 돌리는 **시뮬 전용** 배포본�
 <details>
 <summary><b>A. Docker 설치 (VS Code Dev Container)</b></summary>
 
-**0. 준비** — [VS Code](https://code.visualstudio.com/) +
-[Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) 확장, 그리고 Docker.
-- Windows: [Docker Desktop](https://www.docker.com/products/docker-desktop/) 설치 후 한 번 켜기, [Git](https://git-scm.com/download/win)
-  (Docker Desktop 설치 전에 VS Code가 켜져 있었다면 VS Code 창을 **모두 닫고 다시 켜기** — 안 그러면 `docker-credential-desktop` 을 못 찾아 이미지 받기가 실패함)
-  (WSL에 Ubuntu 등 다른 배포판이 있으면 그 안의 시간 동기화가 WSL 시계와 싸워 ~30초마다 시계가 몇 초씩 뒤로 가고 시뮬이 그만큼 멈춤 → Dev Container / `setup_docker_sim.bat` 이 시작할 때 자동으로 꺼줌: `.docker/wsl_time_fix.ps1`)
-- Linux: [Docker Engine](https://docs.docker.com/engine/install/)
+**0. 준비 (처음 한 번)**
 
-**1. 클론**
+Windows — 아래 순서대로 설치합니다. 모두 기본 옵션 그대로 설치하면 됩니다.
+
+1. [Git](https://git-scm.com/download/win) 설치
+2. [Docker Desktop](https://www.docker.com/products/docker-desktop/) 설치 → 실행 → 약관 동의.
+   왼쪽 아래에 **Engine running** 이 보이면 준비 끝 (설치 중 재부팅하라고 하면 재부팅).
+   WSL 2 도 Docker Desktop 이 알아서 켭니다.
+3. [VS Code](https://code.visualstudio.com/) 설치 → 왼쪽 확장 탭(`Ctrl+Shift+X`)에서 **Dev Containers** (Microsoft) 검색 → 설치
+4. Docker Desktop 을 설치하기 **전에** VS Code 가 켜져 있었다면: VS Code 메뉴 **파일 → 종료** 로 창을 모두 닫고 다시 켜기
+   (안 그러면 VS Code 가 docker 를 못 찾아 이미지 받기가 실패함)
+
+Linux — [Docker Engine](https://docs.docker.com/engine/install/) (사용자를 `docker` 그룹에 추가), [VS Code](https://code.visualstudio.com/) + **Dev Containers** 확장.
+
+**1. 클론 — 어디에 받나**
+
+아무 폴더나 됩니다. 예: `C:\Users\<이름>\repos` (OneDrive 로 동기화되는 바탕 화면·문서 폴더는 피하는 게 좋음).
+그 폴더에서 터미널(Windows 는 PowerShell)을 열고:
 
 ```bash
 git clone --recursive -b sim_deploy_ros2 https://github.com/Brojoon-10/unicorn-racing-stack.git
 ```
 
-**2. 컨테이너로 열기** — VS Code로 클론한 폴더를 열고 `F1` → `Dev Containers: Reopen in Container` →
-**UNICORN sim (Windows)** 또는 **UNICORN sim (Linux)** 선택.
-처음 한 번 이미지를 빌드합니다(15~20분). 이게 설치의 전부입니다.
+→ `unicorn-racing-stack` 폴더가 생깁니다. **이 폴더가 VS Code 로 열 폴더**입니다 (안에 `.devcontainer` 폴더가 있는 곳).
+
+**2. 컨테이너로 열기**
+
+1. VS Code → **파일 → 폴더 열기** → 위의 `unicorn-racing-stack` 폴더 선택 (그 위·아래 폴더가 아니라 이 폴더)
+2. `Ctrl+Shift+P` → **Dev Containers: Reopen in Container** 입력·선택
+   (오른쪽 아래에 "Reopen in Container" 알림이 뜨면 그걸 눌러도 됨)
+3. 설정 선택: Windows 는 **UNICORN sim (Windows)**, Linux 는 **UNICORN sim (Linux)**
+4. 처음 한 번 이미지를 빌드합니다 (15~20분). 오른쪽 아래 알림의 **show log** 를 누르면 진행 상황이 보입니다.
+   끝나면 왼쪽 아래에 `Dev Container: UNICORN sim (...)` 이 표시됩니다.
+
+- 다음부터는 같은 폴더를 열고 2번만 하면 빌드 없이 바로 들어갑니다.
+- "No Python found … install uv" 창이 뜨면 **Cancel** (확장이 환경을 찾기 전에 뜨는 창, 무시해도 됨).
+- Windows: WSL 배포판(Ubuntu 등)의 시간 동기화가 시뮬을 몇 초씩 멈추게 하는 문제는 컨테이너가 열릴 때 자동으로 처리됩니다 (`.docker/wsl_time_fix.ps1`).
 
 **3. 실행** — VS Code 터미널은 이미 컨테이너 안, `unicorn` 환경에 들어가 있습니다.
 
@@ -43,7 +64,16 @@ ros2 launch stack_master sim_race.launch.xml
 
 - Windows: RViz 창이 Windows 화면에 바로 뜹니다 (X 서버 설치 필요 없음).
 - Linux: 화면을 켤 때마다 호스트 터미널에서 한 번 `xhost +local:` 을 실행해야 RViz 창이 뜹니다.
-- 소스가 컨테이너에 마운트되어 Python·launch·설정 수정은 바로 반영되고, C++을 고치면 `cbuild` 를 실행합니다.
+
+**코드 업데이트·수정**
+
+```bash
+git pull                     # 컨테이너 터미널에서 (소스 폴더가 그대로 연결돼 있음)
+cbuild <패키지> [...]         # 바뀐 패키지 빌드 + 다시 source (패키지 이름 없이 cbuild = 전체)
+```
+
+- launch 파일·설정(yaml, rviz)은 소스와 연결돼 있어 빌드 없이 바로 반영됩니다. 코드(C++/Python)를 고쳤으면 `cbuild`.
+- `.docker/Dockerfile` 이나 `environment.yml` 이 바뀌었으면 `Ctrl+Shift+P` → **Dev Containers: Rebuild Container**.
 
 <details>
 <summary>VS Code 없이 (스크립트)</summary>
