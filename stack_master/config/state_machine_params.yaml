@@ -6,7 +6,7 @@ state_machine:
     timetrials_only: false
     sim: true
     measure: false
-    racecar_version: "CAR"
+    racecar_version: "SIM"   # sim-only deploy: config/CAR was removed
     ot_planner: "lane_change"
     track_length: 1.0
     # geometry / horizons

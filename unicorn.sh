@@ -102,13 +102,9 @@ ros2kill() {
     echo "[ros2kill] killed all ROS 2 nodes"
 }
 
-# Open the pitwall RViz (Sim Control + telemetry panel). More tools may join
-# this launch later. Pass-through args go to ros2 launch.
+# Open the pitwall RViz (Sim Control + telemetry panel) — e.g. a second RViz on
+# another machine. Pass-through args go to ros2 launch.
 alias pitwall='ros2 launch stack_master pitwall.launch.xml'
-
-# Live cartographer matching-health monitor (frozen-map constraints, match
-# scores, matcher/backend queues). Needs cartographer_node -collect_metrics.
-alias cartometrics='python3 "$_URS_REPO/stack_master/scripts/carto_metrics.py" --watch 2'
 
 # colcon build (Release) + re-source. No args = whole workspace; args = packages.
 cbuild() {
@@ -120,4 +116,4 @@ cbuild() {
         && bash "$_URS_REPO/.install_utils/macos_link_rosidl_typesupports.sh" "$_URS_WS"
 }
 
-echo "[unicorn] env ready  |  RMW=$RMW_IMPLEMENTATION  ROS_DOMAIN_ID=$ROS_DOMAIN_ID  |  helpers: cbuild, ros2kill, cartometrics"
+echo "[unicorn] env ready  |  RMW=$RMW_IMPLEMENTATION  ROS_DOMAIN_ID=$ROS_DOMAIN_ID  |  helpers: cbuild, ros2kill, pitwall  |  sim: ros2 launch stack_master sim_race.launch.xml map:=f"

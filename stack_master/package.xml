@@ -3,7 +3,7 @@
 <package format="3">
   <name>stack_master</name>
   <version>0.0.0</version>
-  <description>Master package for managing launch files and config files for VESC and LiDAR sensors</description>
+  <description>Master package for the SIM-ONLY deployment: sim launch files, configs and maps</description>
   <maintainer email="shineejoon@unist.ac.kr">HMCL</maintainer>
   <license>MIT</license>
 
@@ -17,18 +17,17 @@
   <depend>nav_msgs</depend>
   <depend>ackermann_msgs</depend>
   <depend>joy</depend>
-  <depend>cartographer_ros_msgs</depend>
-  <depend>robot_localization</depend>
   <depend>std_srvs</depend>
 
   <exec_depend>controller</exec_depend>
   <exec_depend>pitwall</exec_depend>
-  <exec_depend>odom_calib</exec_depend>
-  <exec_depend>vesc_driver</exec_depend>
-  <exec_depend>urg_node</exec_depend>
   <exec_depend>tf2_ros</exec_depend>
   <exec_depend>nav2_map_server</exec_depend>
-  <exec_depend>cartographer_ros</exec_depend>
+  <exec_depend>nav2_lifecycle_manager</exec_depend>
+  <exec_depend>f1tenth_gym_ros</exec_depend>
+  <exec_depend>virtual_perception</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>rqt_reconfigure</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>

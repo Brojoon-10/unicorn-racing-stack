@@ -1,53 +1,54 @@
-# Manage the RoboStack/conda (INSTALL.md Path A) build + sim from one place.
+# SIM-ONLY image (branch sim_deploy_ros2): build / smoke / interactive sim.
 #
-#   cd <repo root>   # the dir that holds .docker/ (src/unicorn-racing-stack)
+#   cd <repo root>   # the dir that holds .docker/ (submodules checked out)
 #
-#   # build the stack in a clean container (the build IS the build test):
-#   docker compose -f .docker/docker-compose.yml build buildtest
-#   # smoke test (low_level + headtohead, headless):
-#   docker compose -f .docker/docker-compose.yml run --rm smoke
-#   # interactive sim (needs X11 from the host: `xhost +local:` first):
-#   docker compose -f .docker/docker-compose.yml run --rm sim
+#   docker compose -f .docker/docker-compose.yml build build        # build image (the build IS the build test)
+#   docker compose -f .docker/docker-compose.yml run --rm smoke     # headless smoke (sim_low_level + sim_race)
+#   xhost +local:                                                   # once per host session (Linux X11)
+#   docker compose -f .docker/docker-compose.yml run --rm sim       # full sim + RViz pitwall on the host display
+#   docker compose -f .docker/docker-compose.yml run --rm shell     # shell inside, `unicorn` env already entered
 #
-#   # other platforms (override BASE + IMAGE):
-#   BASE=ubuntu:22.04 IMAGE=urs:22.04 docker compose -f .docker/docker-compose.yml build buildtest
-#   # arm64 on an x86 host (after: docker run --privileged --rm tonistiigi/binfmt --install arm64):
-#   BASE=ubuntu:24.04 IMAGE=urs:24.04-arm docker compose -f .docker/docker-compose.yml build buildtest   # add platform below
-name: unicorn-racing-stack
+#   MAP=hangar docker compose -f .docker/docker-compose.yml run --rm sim   # other map (stack_master/maps/<MAP>)
+name: unicorn-sim
+
+x-gui: &gui
+  image: ${IMAGE:-unicorn-sim:jazzy}
+  network_mode: host
+  ipc: host
+  stdin_open: true
+  tty: true
+  environment:
+    DISPLAY: ${DISPLAY:-:0}
+    ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-1}
+    QT_X11_NO_MITSHM: "1"
+  volumes:
+    - /tmp/.X11-unix:/tmp/.X11-unix:rw
 
 services:
-  # Build test: building this image runs miniforge -> conda env -> range_libc
-  # -> quadprog -> colcon build. A successful build == the stack builds.
-  buildtest:
-    image: ${IMAGE:-urs:24.04}
+  # Building this image = miniforge -> conda env -> pip layer -> quadprog -> colcon build.
+  build:
+    image: ${IMAGE:-unicorn-sim:jazzy}
     build:
       context: ..
       dockerfile: .docker/Dockerfile
       args:
         BASE: ${BASE:-ubuntu:24.04}
-      # for arm64 on an x86 host, uncomment (and set up qemu binfmt):
-      # platforms: ["linux/arm64"]
     command: ["true"]
 
-  # Smoke test: bring up low_level + headtohead headless and check core topics.
+  # Headless smoke test: own Xvfb, default (bridge) network and its own ROS domain,
+  # so it never talks to a live sim on the host.
   smoke:
-    image: ${IMAGE:-urs:24.04}
+    image: ${IMAGE:-unicorn-sim:jazzy}
+    environment:
+      ROS_DOMAIN_ID: "42"
     command: ["bash", "/ws/src/unicorn-racing-stack/.docker/smoke_test.sh"]
 
-  # Interactive sim. RViz/pygame render to the host X server:
-  #   xhost +local:    # on the host, once
+  # Interactive sim: full autonomy + virtual opponent, RViz/pitwall on the host X server.
   sim:
-    image: ${IMAGE:-urs:24.04}
-    network_mode: host
-    environment:
-      DISPLAY: ${DISPLAY:-:0}
-      RAYCASTER_DIR: /ws/src/unicorn-racing-stack/race_utils/raycaster
-      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
-    volumes:
-      - /tmp/.X11-unix:/tmp/.X11-unix:rw
-    command:
-      - bash
-      - -lc
-      - ". /opt/conda/etc/profile.d/conda.sh && conda activate unicorn &&
-         source /ws/install/setup.bash &&
-         ros2 launch stack_master headtohead.launch.xml map:=f sim:=true"
+    <<: *gui
+    command: ["ros2", "launch", "stack_master", "sim_race.launch.xml", "map:=${MAP:-f}"]
+
+  # Shell with the `unicorn` env entered (cbuild / ros2kill / pitwall available).
+  shell:
+    <<: *gui
+    command: ["bash"]

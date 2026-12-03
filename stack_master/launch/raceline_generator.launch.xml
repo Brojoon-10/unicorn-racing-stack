@@ -4,7 +4,8 @@
 
   This is the old mapping.launch.xml "create_map:=false create_global_path:=true"
   path, split out as its own launch: it does NOT drive the car or run SLAM. Run it
-  after mapping.launch.xml has produced stack_master/maps/<map>/<map>.{png,yaml}.
+  once stack_master/maps/<map>/<map>.{png,yaml} exists (maps are made on the
+  real car with the full jazzy stack; this sim branch ships no SLAM).
 
   It serves the saved map, runs the gb_optimizer global planner to produce
   global_waypoints.json, then slices the speed / overtaking sectors
@@ -14,17 +15,16 @@
 -->
 <launch>
   <arg name="map"                                  description="Map name (folder in stack_master/maps/)"/>
-  <arg name="sim"                default="false"   description="Pick SIM vs CAR racecar_version/config"/>
   <arg name="gb_conf_path"       default="$(find-pkg-share stack_master)/config/global_planner_params.yaml"
        description="ROS params YAML for the global planner node"/>
   <arg name="reverse"            default="false"   description="Reverse raceline direction"/>
   <arg name="show_plots"         default="false"   description="Show optimization result plots"/>
   <arg name="enable_mintime"     default="false"   description="Use mintime (time-optimal) instead of mincurv_iqp for the main raceline"/>
 
-  <!-- sim -> SIM config folder, real hardware -> CAR config folder. The folder
-       name doubles as racecar_version (holds racecar_f110.ini + veh_dyn_info/). -->
-  <let name="racecar_version" value="SIM" if="$(var sim)"/>
-  <let name="racecar_version" value="CAR" unless="$(var sim)"/>
+  <!-- sim-only deploy: always the SIM config folder. The folder name doubles as
+       racecar_version (holds racecar_f110.ini + veh_dyn_info/). config/CAR is not
+       shipped in this branch. -->
+  <let name="racecar_version" value="SIM"/>
   <let name="maps_dir" value="$(find-pkg-share stack_master)/maps"/>
 
   <!-- ===== global planner (gb_optimizer): plan from the existing map ===== -->

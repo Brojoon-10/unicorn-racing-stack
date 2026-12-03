@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<!--
+  sim_low_level.launch.xml — SIM-ONLY low level (vehicle + sensors, simulated).
+  ==============================================================================
+  Sim-only counterpart of the jazzy low_level.launch.xml with sim:=true baked in
+  (no `sim` arg, no real-hardware branch). Brings up:
+
+    gym_bridge (f1tenth_gym)   : /scan(_raw), /car_state/odom, /map, map->base_link TF, RViz
+    virtual_perception         : scan_overlay owns /scan + virtual opponent + static
+                                 obstacles + tracking_merger   (virtual:=true, default)
+    keyboard_joy               : pynput -> /joy_keyboard (pitwall panel can switch the mux to it)
+    simple_mux                 : /vesc/high_level/ackermann_cmd -> /vesc/ackermann_cmd
+
+    ros2 launch stack_master sim_low_level.launch.xml map:=f
+-->
+<launch>
+  <!-- Arguments -->
+  <arg name="map"            description="Map name (folder in stack_master/maps/)"/>
+  <let name="config_dir" value="$(find-pkg-share stack_master)/config/SIM"/>
+  <arg name="vehicle_config" default="$(var config_dir)/vehicle_config.yaml"/>
+  <arg name="use_estop"      default="false" description="Use emergency stop (true) or not (false)"/>
+  <!-- virtual_perception (scan_overlay + virtual opponent + static obstacles).
+       ON by default in sim; virtual:=false publishes the gym scan straight on /scan. -->
+  <arg name="virtual"        default="true"  description="Inject virtual opponent/obstacles into the perception stack"/>
+
+  <!-- map paths (simulator + virtual_perception) -->
+  <let name="maps_dir" value="$(find-pkg-share stack_master)/maps"/>
+  <let name="map_path" value="$(var maps_dir)/$(var map)/$(var map)"/>
+
+  <!-- ========== SIMULATOR ========== -->
+  <!-- gym_bridge: virtual /scan + odometry + map->base_link TF (gt localization) -->
+  <!-- ego scan -> /scan_raw when the virtual overlay owns /scan, else straight to /scan -->
+  <let name="gym_scan_out" value="/scan_raw" if="$(var virtual)"/>
+  <let name="gym_scan_out" value="/scan"     unless="$(var virtual)"/>
+  <include file="$(find-pkg-share f1tenth_gym_ros)/launch/gym_bridge_launch.py">
+    <arg name="map_yaml_path" value="$(var map_path).yaml"/>
+    <arg name="ego_scan_out"  value="$(var gym_scan_out)"/>
+  </include>
+
+  <!-- ========== VIRTUAL PERCEPTION ==========
+       base scan comes in on /scan_raw (gym), scan_overlay owns /scan, and the
+       virtual opponent + static obstacles + tracking_merger run. Gated by
+       `virtual`; when off, the gym owns /scan directly and none of these start. -->
+  <group if="$(var virtual)">
+    <include file="$(find-pkg-share virtual_perception)/launch/virtual_perception.launch.xml">
+      <arg name="map_path"       value="$(var map_path).yaml"/>
+      <arg name="ego_odom_topic" value="/car_state/odom"/>
+      <arg name="scan_in"        value="/scan_raw"/>
+      <arg name="scan_out"       value="/scan"/>
+    </include>
+  </group>
+
+  <!-- ========== KEYBOARD TELEOP SOURCE ========== -->
+  <!-- keyboard_joy (pynput -> /joy_keyboard). The mux starts on joy and only
+       honours /joy_keyboard once the pitwall panel flips /ego/use_keyboard. -->
+  <node pkg="stack_master" exec="keyboard_joy_node.py" name="keyboard_joy" output="screen"/>
+
+  <!-- Joystick / Command mux -->
+  <node pkg="stack_master" exec="simple_mux_node.py" name="simple_mux" output="log">
+    <param from="$(var vehicle_config)"/>
+    <param name="in_topic"      value="/vesc/high_level/ackermann_cmd"/>
+    <param name="out_topic"     value="/vesc/ackermann_cmd"/>
+    <param name="joy_max_speed" value="4.0"/>
+    <param name="use_estop"     value="$(var use_estop)"/>
+    <param name="sim"           value="true"/>
+  </node>
+
+</launch>

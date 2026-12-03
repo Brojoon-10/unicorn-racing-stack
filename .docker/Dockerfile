@@ -1,62 +1,81 @@
-# Build-test image for unicorn-racing-stack (RoboStack / conda, ROS 2 Jazzy).
-# The image build IS the build test: Miniforge -> conda env (environment.yml)
-# -> range_libc -> quadprog -> colcon build. If it builds, the stack builds on
-# this base. This mirrors INSTALL.md Path A exactly.
+# SIM-ONLY image for unicorn-racing-stack (branch sim_deploy_ros2).
+# RoboStack / conda, ROS 2 Jazzy — the SAME flow as ./setup_conda_sim.sh
+# (Miniforge -> `unicorn` env from environment.yml -> pip layer -> quadprog swap
+# -> colcon build), so the container is entered with the same `unicorn` command.
 #
-#   # via docker compose (preferred):
-#   BASE=ubuntu:24.04 IMAGE=urs:24.04 docker compose -f .docker/docker-compose.yml build buildtest
-#   IMAGE=urs:24.04 docker compose -f .docker/docker-compose.yml run --rm smoke
+#   # from the repo root (the dir that holds .docker/), submodules checked out:
+#   docker compose -f .docker/docker-compose.yml build              # build image (= build test)
+#   docker compose -f .docker/docker-compose.yml run --rm smoke     # headless smoke test
+#   xhost +local: && docker compose -f .docker/docker-compose.yml run --rm sim   # RViz on host X
 #
 #   # or directly:
-#   docker build -f .docker/Dockerfile --build-arg BASE=ubuntu:24.04 -t urs:24.04 .
+#   docker build -f .docker/Dockerfile -t unicorn-sim:jazzy .
 #
-# x86_64 and aarch64 (Miniforge URL is arch-aware); aarch64 on an x86 host needs
-# `--platform linux/arm64` + qemu binfmt (docker run --privileged --rm tonistiigi/binfmt --install arm64).
+# x86_64 and aarch64 (Miniforge URL is arch-aware).
 ARG BASE=ubuntu:24.04
 FROM ${BASE}
 
 ARG DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
         wget git bzip2 ca-certificates procps \
-        libgl1 libegl1 libglib2.0-0 libsm6 libxext6 libxrender1 xvfb \
+        libgl1 libegl1 libglib2.0-0 libsm6 libxext6 libxrender1 libxtst6 libxi6 \
+        xvfb x11-utils \
     && rm -rf /var/lib/apt/lists/*
 
 # Miniforge (conda/mamba), arch-aware
 RUN arch=$(uname -m) && \
     wget -qO /tmp/mf.sh "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-${arch}.sh" && \
     bash /tmp/mf.sh -b -p /opt/conda && rm -f /tmp/mf.sh
-ENV PATH=/opt/conda/bin:$PATH
+ENV PATH=/opt/conda/bin:$PATH \
+    PYTHONNOUSERSITE=1
 
-# Use bash for the conda steps: RoboStack's activate.d hooks (which export
-# ROS_VERSION/ROS_DISTRO/AMENT_PREFIX_PATH) are bash scripts and do not run under
-# the default /bin/sh, which left ROS_VERSION empty and broke transport_drivers.
-SHELL ["/bin/bash", "-c"]
+# bash for the conda steps: RoboStack's activate.d hooks are bash scripts and do
+# not run under /bin/sh (left ROS_VERSION empty -> broken builds).
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-# Repo source (context = repo root; see .dockerignore)
-COPY . /ws/src/unicorn-racing-stack
+ARG REPO=/ws/src/unicorn-racing-stack
 
-# 1) conda env `unicorn` (ROS 2 Jazzy + pins + pip deps + editable in-repo gym)
-WORKDIR /ws/src/unicorn-racing-stack
-RUN conda env create -f environment.yml
+# 1) conda layer — only environment.yml, so this (slow) layer stays cached while
+#    the source changes.
+COPY environment.yml /tmp/environment.yml
+RUN conda env create -f /tmp/environment.yml && conda clean -afy
 
-# 2) range_libc (header-only pybind11, from the conda toolchain, no PyPI fetch)
+# 2) source (context = repo root; see .dockerignore). Submodules must be checked
+#    out on the host (git submodule update --init --recursive).
+COPY . ${REPO}
+RUN if [ ! -f ${REPO}/race_utils/unicorn_gym/f1tenth_gym/setup.py ] || \
+       [ ! -d ${REPO}/race_utils/raycaster/range_libc/pywrapper ]; then \
+      echo "ERROR: submodules missing in build context — run: git submodule update --init --recursive" >&2; exit 1; \
+    fi
+
+# 3) pip layer — same as setup_conda_sim.sh step 4 (requirements, gym core,
+#    range_libc, CCMA) ...
+WORKDIR ${REPO}
 RUN . /opt/conda/etc/profile.d/conda.sh && conda activate unicorn && \
-    pip install --no-build-isolation -e ./race_utils/raycaster/range_libc/pywrapper
-
-# 2b) quadprog (INSTALL.md A1c): trajectory_planning_helpers pins quadprog==0.1.7,
-#     whose PyPI wheel links the wrong libgfortran in a fresh env (import fails
-#     with `undefined symbol: ...qpgen2_...` -> crashes the state machine).
-#     Replace it with the conda-forge build (correct linkage; API-compatible).
+    pip install --no-cache-dir -r requirements.txt && \
+    pip install --no-cache-dir -e ./race_utils/unicorn_gym/f1tenth_gym && \
+    pip install --no-cache-dir --no-build-isolation -e ./race_utils/raycaster/range_libc/pywrapper && \
+    pip install --no-cache-dir "git+https://github.com/ForzaETH/CCMA.git"
+# ... then the quadprog swap (step 5: trajectory_planning_helpers re-pulls the
+# broken PyPI wheel) and a hard import check of every runtime python dep.
 RUN . /opt/conda/etc/profile.d/conda.sh && conda activate unicorn && \
-    pip uninstall -y quadprog && conda install -y -c conda-forge quadprog=0.1.13
+    { pip uninstall -y quadprog || true; } && \
+    conda install -y --force-reinstall -c conda-forge quadprog=0.1.13 && conda clean -afy && \
+    python -c "import quadprog, numba, casadi, trajectory_planning_helpers, f110_gym, ccma, sklearn, skimage, filterpy, scipy, cv2, transforms3d; print('python deps OK')"
 
-# 3) colcon build (the actual build test). pipefail makes the image build fail on
-#    a colcon error; the log is tee'd to /ws/colcon_build.log.
+# 4) colcon build (the build test). pipefail -> image build fails on a colcon error.
 WORKDIR /ws
 RUN . /opt/conda/etc/profile.d/conda.sh && conda activate unicorn && \
     export ROS_VERSION="${ROS_VERSION:-2}" ROS_DISTRO="${ROS_DISTRO:-jazzy}" && \
-    set -o pipefail && \
     colcon build --symlink-install --base-paths src/unicorn-racing-stack \
         --cmake-args -DCMAKE_BUILD_TYPE=Release 2>&1 | tee /ws/colcon_build.log
 
-CMD ["bash", "/ws/src/unicorn-racing-stack/.docker/smoke_test.sh"]
+# 5) the same `unicorn` entry as on a host install (conda env + CycloneDDS +
+#    workspace + cbuild/ros2kill/pitwall). Interactive shells enter it automatically.
+RUN { echo "alias unicorn='source ${REPO}/unicorn.sh'"; \
+      echo "source ${REPO}/unicorn.sh"; } >> /root/.bashrc
+
+COPY .docker/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+ENTRYPOINT ["/entrypoint.sh"]
+CMD ["bash"]

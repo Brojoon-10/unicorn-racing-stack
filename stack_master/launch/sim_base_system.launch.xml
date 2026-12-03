@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<!--
+  sim_base_system.launch.xml — SIM-ONLY base system.
+  ================================================================================
+  Sim-only counterpart of the jazzy base_system.launch.xml with sim:=true baked in
+  (no `sim` / `localization` args, no real-hardware localization branch):
+
+    simulator + gt localization      (sim_low_level: gym_bridge + virtual_perception + mux)
+    + global raceline publisher      (gb_optimizer global_trajectory_publisher)
+    + speed / overtaking sectors     (sector_tuner, ot_interpolator)
+    + Frenet conversion service      (frenet_conversion_server)
+    + Frenet odometry republisher    (/car_state/odom_frenet)
+    + lap analyser
+
+    ros2 launch stack_master sim_base_system.launch.xml map:=f
+-->
+<launch>
+  <arg name="map"     description="Map name (folder in stack_master/maps/)"/>
+  <arg name="virtual" default="true" description="Inject virtual opponent/obstacles (scan overlay etc.)"/>
+
+  <let name="config_dir" value="$(find-pkg-share stack_master)/config/SIM"/>
+  <arg name="vehicle_config" default="$(var config_dir)/vehicle_config.yaml"/>
+
+  <!-- ===== Simulator (+ virtual opponent) — gym_bridge is the gt localization ===== -->
+  <include file="$(find-pkg-share stack_master)/launch/sim_low_level.launch.xml">
+    <arg name="map"            value="$(var map)"/>
+    <arg name="vehicle_config" value="$(var vehicle_config)"/>
+    <arg name="virtual"        value="$(var virtual)"/>
+  </include>
+
+  <!-- ===== Global raceline (gb_optimizer JSON pipeline) =====
+       Reads stack_master/maps/<map>/global_waypoints.json (produced by
+       raceline_generator.launch.xml) and publishes /global_waypoints,
+       /global_waypoints/shortest_path, /centerline_waypoints, /trackbounds/markers, ... -->
+  <let name="maps_dir" value="$(find-pkg-share stack_master)/maps"/>
+
+  <node pkg="gb_optimizer" exec="global_trajectory_publisher" name="global_republisher" output="screen">
+    <param name="map" value="$(var map)"/>
+  </node>
+
+  <!-- speed_scaling.yaml -> /global_waypoints_scaled + /sector_markers.
+       Node name must match the yaml's top-level key. -->
+  <node pkg="sector_tuner" exec="sector_tuner" name="speed_sector_tuner" output="screen">
+    <param from="$(var maps_dir)/$(var map)/speed_scaling.yaml"/>
+    <!-- save_params writes back to the SAME yaml it loaded (symlink-install -> source tree). -->
+    <param name="save_yaml_path" value="$(var maps_dir)/$(var map)/speed_scaling.yaml"/>
+  </node>
+
+  <!-- Overtaking lines: ot_sectors.yaml -> /global_waypoints/overtaking -->
+  <node pkg="overtaking_sector_tuner" exec="ot_interpolator" name="ot_sector_tuner" output="screen">
+    <param from="$(var maps_dir)/$(var map)/ot_sectors.yaml"/>
+    <param name="save_yaml_path" value="$(var maps_dir)/$(var map)/ot_sectors.yaml"/>
+  </node>
+
+  <!-- ===== Frenet conversion service =====
+       convert_glob2frenetarr_service / convert_frenet2globarr_service over
+       /global_waypoints; opp_prediction (sim_race) calls these. -->
+  <node pkg="frenet_conversion_server" exec="frenet_conversion_server_node"
+        name="frenet_conversion_server_node" output="screen">
+    <param name="PerceptionOnly" value="false"/>
+  </node>
+
+  <!-- ===== Frenet odometry =====
+       /car_state/odom -> /car_state/odom_frenet (s, d) for the planners + SM. -->
+  <node pkg="frenet_odom_republisher" exec="frenet_odom_republisher_node"
+        name="frenet_odom_republisher" output="screen">
+    <remap from="/car_state/frenet/odom" to="/car_state/odom_frenet"/>
+  </node>
+
+  <!-- ===== Lap analyser ===== (loc_algo is only a label; sim = gym ground truth) -->
+  <node pkg="lap_analyser" exec="lap_analyser" name="lap_analyser" output="screen">
+    <param name="loc_algo" value="gt"/>
+  </node>
+</launch>

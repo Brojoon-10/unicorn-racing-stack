@@ -33,15 +33,8 @@ install(DIRECTORY
 # Install Python scripts
 install(PROGRAMS
   scripts/simple_mux_node.py
-  scripts/set_initial_pose_node.py
-  scripts/finish_map.py
-  scripts/pose_to_odom_node.py
-  scripts/map_relay_node.py
   scripts/keyboard_joy_node.py
   scripts/global_velocity_planner.py
-  scripts/static_tf_publisher.py
-  scripts/vesc_calibration_node.py
-  scripts/imu_mount_calibration.py
   DESTINATION lib/${PROJECT_NAME}
 )
 
