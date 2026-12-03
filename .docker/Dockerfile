@@ -43,6 +43,10 @@ RUN conda env create -f /tmp/environment.yml && conda clean -afy
 # 2) source (context = repo root; see .dockerignore). Submodules must be checked
 #    out on the host (git submodule update --init --recursive).
 COPY . ${REPO}
+# Windows clones: submodules (no .gitattributes there) may come with CRLF line
+# endings, which break shell scripts and #! lines. Normalize the script types.
+RUN find ${REPO} -type f \( -name "*.sh" -o -name "*.bash" -o -name "*.py" \) \
+      -not -path "*/.git/*" -exec sed -i "s/\r$//" {} +
 RUN if [ ! -f ${REPO}/race_utils/unicorn_gym/f1tenth_gym/setup.py ] || \
        [ ! -d ${REPO}/race_utils/raycaster/range_libc/pywrapper ]; then \
       echo "ERROR: submodules missing in build context — run: git submodule update --init --recursive" >&2; exit 1; \
@@ -76,6 +80,6 @@ RUN { echo "alias unicorn='source ${REPO}/unicorn.sh'"; \
       echo "source ${REPO}/unicorn.sh"; } >> /root/.bashrc
 
 COPY .docker/entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+RUN sed -i "s/\r$//" /entrypoint.sh && chmod +x /entrypoint.sh
 ENTRYPOINT ["/entrypoint.sh"]
 CMD ["bash"]

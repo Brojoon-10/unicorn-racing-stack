@@ -1,0 +1,47 @@
+{
+    // Windows + Docker Desktop: the same SIM image as sim-docker/, with RViz shown on the
+    // Windows desktop through Docker Desktop's built-in WSLg display (no X server needed).
+    //   1. clone the repo (git clone --recursive -b sim_deploy_ros2 ...) and open it in VS Code
+    //   2. "Dev Containers: Reopen in Container" -> "UNICORN sim (Windows)"
+    //      (first time builds the image, ~15-20 min)
+    //   3. terminal (already in `unicorn`):  ros2 launch stack_master sim_race.launch.xml
+    "name": "UNICORN sim (Windows)",
+    "build": {
+        "dockerfile": "../../.docker/Dockerfile",
+        "context": "../.."
+    },
+    "workspaceMount": "source=${localWorkspaceFolder},target=/ws/src/unicorn-racing-stack,type=bind",
+    "workspaceFolder": "/ws/src/unicorn-racing-stack",
+    "remoteUser": "root",
+    "runArgs": ["--net=host", "--ipc=host", "--name=unicorn_sim_dev"],
+    "containerEnv": {
+        "DISPLAY": ":0",
+        "WAYLAND_DISPLAY": "wayland-0",
+        "XDG_RUNTIME_DIR": "/mnt/wslg/runtime-dir",
+        "PULSE_SERVER": "/mnt/wslg/PulseServer",
+        "QT_X11_NO_MITSHM": "1",
+        "ROS_DOMAIN_ID": "1"
+    },
+    "mounts": [
+        "source=/run/desktop/mnt/host/wslg/.X11-unix,target=/tmp/.X11-unix,type=bind",
+        "source=/run/desktop/mnt/host/wslg,target=/mnt/wslg,type=bind"
+    ],
+    // A Windows checkout has CRLF line endings in the submodules, which break #! lines
+    // of the mounted scripts. Convert them to LF (git sees no change).
+    "postCreateCommand": "find /ws/src/unicorn-racing-stack -type f \\( -name '*.sh' -o -name '*.bash' -o -name '*.py' \\) -not -path '*/.git/*' -exec sed -i 's/\\r$//' {} +",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-python.python",
+                "ms-vscode.cpptools",
+                "twxs.cmake",
+                "redhat.vscode-xml",
+                "redhat.vscode-yaml"
+            ],
+            "settings": {
+                "python.defaultInterpreterPath": "/opt/conda/envs/unicorn/bin/python",
+                "terminal.integrated.defaultProfile.linux": "bash"
+            }
+        }
+    }
+}

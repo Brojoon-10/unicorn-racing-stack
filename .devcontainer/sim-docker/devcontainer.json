@@ -3,18 +3,16 @@
     // `unicorn` env, pip layer and colcon build are baked in, so the container is
     // ready as soon as the image is built (no postCreate install).
     //
-    // Works on a Linux host and on Windows with Docker inside WSL2 (WSLg shows RViz):
-    //   1. clone INSIDE WSL with submodules (LF line endings):
-    //        git clone --recursive -b sim_deploy_ros2 https://github.com/Brojoon-10/unicorn-racing-stack.git
-    //   2. VS Code: WSL: Connect / `code .` from that folder
-    //   3. "Dev Containers: Reopen in Container" -> pick "UNICORN sim (Docker image)"
-    //   4. terminal (already in `unicorn`):  ros2 launch stack_master sim_race.launch.xml
+    // Linux host (also Docker inside WSL2). Windows + Docker Desktop: sim-docker-windows/.
+    //   1. git clone --recursive -b sim_deploy_ros2 https://github.com/Brojoon-10/unicorn-racing-stack.git
+    //   2. open the folder in VS Code -> "Dev Containers: Reopen in Container" -> "UNICORN sim (Linux)"
+    //   3. terminal (already in `unicorn`):  ros2 launch stack_master sim_race.launch.xml
     //
     // The checkout is mounted over the image's copy at /ws/src/unicorn-racing-stack, so
     // Python / launch / config / map edits are live (symlink install); after C++ or new
     // package changes run `cbuild` (colcon build into the container's /ws/install).
     // (.devcontainer/devcontainer.json = the conda variant that builds on first start.)
-    "name": "UNICORN sim (Docker image, ROS 2 Jazzy)",
+    "name": "UNICORN sim (Linux)",
     "build": {
         "dockerfile": "../../.docker/Dockerfile",
         "context": "../.."
