@@ -13,8 +13,12 @@
     "workspaceMount": "source=${localWorkspaceFolder},target=/ws/src/unicorn-racing-stack,type=bind",
     "workspaceFolder": "/ws/src/unicorn-racing-stack",
     "remoteUser": "root",
-    "runArgs": ["--net=host", "--ipc=host", "--name=unicorn_sim_dev"],
+    // --device=/dev/dxg + /usr/lib/wsl + GALLIUM_DRIVER=d3d12: RViz renders on the
+    // Windows GPU (Mesa D3D12) instead of the CPU (llvmpipe) -> smooth RViz.
+    "runArgs": ["--net=host", "--ipc=host", "--name=unicorn_sim_dev", "--device=/dev/dxg"],
     "containerEnv": {
+        "LD_LIBRARY_PATH": "/usr/lib/wsl/lib",
+        "GALLIUM_DRIVER": "d3d12",
         "DISPLAY": ":0",
         "WAYLAND_DISPLAY": "wayland-0",
         "XDG_RUNTIME_DIR": "/mnt/wslg/runtime-dir",
@@ -24,7 +28,8 @@
     },
     "mounts": [
         "source=/run/desktop/mnt/host/wslg/.X11-unix,target=/tmp/.X11-unix,type=bind",
-        "source=/run/desktop/mnt/host/wslg,target=/mnt/wslg,type=bind"
+        "source=/run/desktop/mnt/host/wslg,target=/mnt/wslg,type=bind",
+        "source=/usr/lib/wsl,target=/usr/lib/wsl,type=bind"
     ],
     // A Windows checkout has CRLF line endings in the submodules (the main repo is LF via
     // .gitattributes), which break #! lines of the mounted scripts and show up as changes.

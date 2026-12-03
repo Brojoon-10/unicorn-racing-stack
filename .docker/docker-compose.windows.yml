@@ -1,17 +1,23 @@
 # Windows + Docker Desktop (WSL 2 backend) override: RViz through Docker Desktop's
-# built-in WSLg display. Used by setup_docker_sim.ps1 / unicorn-sim.ps1:
+# built-in WSLg display, rendered on the Windows GPU (Mesa D3D12 via /dev/dxg).
+# Used by setup_docker_sim.ps1 / unicorn-sim.ps1:
 #   docker compose -f .docker/docker-compose.yml -f .docker/docker-compose.windows.yml run --rm sim
 # (Linux and WSL users do not need this file.)
 x-wslg: &wslg
+  devices:
+    - /dev/dxg
   environment:
     DISPLAY: ":0"
     WAYLAND_DISPLAY: wayland-0
     XDG_RUNTIME_DIR: /mnt/wslg/runtime-dir
     PULSE_SERVER: /mnt/wslg/PulseServer
     QT_X11_NO_MITSHM: "1"
+    LD_LIBRARY_PATH: /usr/lib/wsl/lib
+    GALLIUM_DRIVER: d3d12
   volumes:
     - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
     - /run/desktop/mnt/host/wslg:/mnt/wslg
+    - /usr/lib/wsl:/usr/lib/wsl
 
 services:
   sim:
