@@ -11,63 +11,13 @@ Pick one install path — both give you the same `unicorn` environment.
 
 | | for | command |
 |---|---|---|
-| **A. conda** | native Linux / macOS | `./setup_conda_sim.sh` |
-| **B. Docker** | Linux / Windows | VS Code `Reopen in Container` |
+| **A. Docker** | Linux / Windows | VS Code `Reopen in Container` |
+| **B. conda** | native Linux / macOS | `./setup_conda_sim.sh` |
 
 ## Install
 
 <details>
-<summary><b>A. conda (<code>unicorn</code> env)</b></summary>
-
-**1. conda** — skip if you already have it.
-
-```bash
-curl -L -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
-bash "Miniforge3-$(uname)-$(uname -m).sh" && exec $SHELL
-conda config --set auto_activate_base false
-```
-
-**2. clone** (into a colcon workspace)
-
-```bash
-mkdir -p ~/unicorn_ws/src && cd ~/unicorn_ws/src
-git clone --recursive -b sim_deploy_ros2 https://github.com/Brojoon-10/unicorn-racing-stack.git
-cd unicorn-racing-stack
-```
-
-**3. install** — one script: conda env, `unicorn` alias, pip packages, colcon build.
-
-```bash
-./setup_conda_sim.sh
-```
-
-**4. run** — in a new shell:
-
-```bash
-unicorn                                        # enter the env (conda + DDS + workspace)
-ros2 launch stack_master sim_race.launch.xml
-```
-
-<details>
-<summary>the same steps by hand</summary>
-
-```bash
-git submodule update --init --recursive
-conda env create -f environment.yml
-echo "alias unicorn='source $(pwd)/unicorn.sh'" >> ~/.bashrc
-source unicorn.sh
-pip install -r requirements.txt
-pip install -e ./race_utils/unicorn_gym/f1tenth_gym
-pip install --no-build-isolation -e ./race_utils/raycaster/range_libc/pywrapper
-pip install "git+https://github.com/ForzaETH/CCMA.git"
-pip uninstall -y quadprog && conda install -y --force-reinstall -c conda-forge quadprog=0.1.13   # must be last
-cbuild
-```
-</details>
-</details>
-
-<details>
-<summary><b>B. Docker (VS Code Dev Container)</b></summary>
+<summary><b>A. Docker (VS Code Dev Container)</b></summary>
 
 **0. prerequisites** — [VS Code](https://code.visualstudio.com/) with the
 [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension, and Docker:
@@ -123,6 +73,56 @@ docker compose -f .docker/docker-compose.yml run --rm smoke     # automated test
 xhost +local:                                                   # Linux, once per session
 docker compose -f .docker/docker-compose.yml run --rm sim       # run the sim (MAP=f for another map)
 docker compose -f .docker/docker-compose.yml run --rm shell     # shell
+```
+</details>
+</details>
+
+<details>
+<summary><b>B. conda (<code>unicorn</code> env)</b></summary>
+
+**1. conda** — skip if you already have it.
+
+```bash
+curl -L -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
+bash "Miniforge3-$(uname)-$(uname -m).sh" && exec $SHELL
+conda config --set auto_activate_base false
+```
+
+**2. clone** (into a colcon workspace)
+
+```bash
+mkdir -p ~/unicorn_ws/src && cd ~/unicorn_ws/src
+git clone --recursive -b sim_deploy_ros2 https://github.com/Brojoon-10/unicorn-racing-stack.git
+cd unicorn-racing-stack
+```
+
+**3. install** — one script: conda env, `unicorn` alias, pip packages, colcon build.
+
+```bash
+./setup_conda_sim.sh
+```
+
+**4. run** — in a new shell:
+
+```bash
+unicorn                                        # enter the env (conda + DDS + workspace)
+ros2 launch stack_master sim_race.launch.xml
+```
+
+<details>
+<summary>the same steps by hand</summary>
+
+```bash
+git submodule update --init --recursive
+conda env create -f environment.yml
+echo "alias unicorn='source $(pwd)/unicorn.sh'" >> ~/.bashrc
+source unicorn.sh
+pip install -r requirements.txt
+pip install -e ./race_utils/unicorn_gym/f1tenth_gym
+pip install --no-build-isolation -e ./race_utils/raycaster/range_libc/pywrapper
+pip install "git+https://github.com/ForzaETH/CCMA.git"
+pip uninstall -y quadprog && conda install -y --force-reinstall -c conda-forge quadprog=0.1.13   # must be last
+cbuild
 ```
 </details>
 </details>

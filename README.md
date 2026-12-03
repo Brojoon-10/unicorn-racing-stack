@@ -10,63 +10,13 @@ f1tenth_gym 시뮬레이터에서 바로 돌리는 **시뮬 전용** 배포본�
 
 | | 대상 | 명령 |
 |---|---|---|
-| **A. conda** | Linux / macOS에 직접 설치 | `./setup_conda_sim.sh` |
-| **B. Docker** | Linux / Windows | VS Code에서 `Reopen in Container` |
+| **A. Docker** | Linux / Windows | VS Code에서 `Reopen in Container` |
+| **B. conda** | Linux / macOS에 직접 설치 | `./setup_conda_sim.sh` |
 
 ## 설치
 
 <details>
-<summary><b>A. conda 설치 (<code>unicorn</code> 환경)</b></summary>
-
-**1. conda** — 이미 있으면 건너뜁니다.
-
-```bash
-curl -L -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
-bash "Miniforge3-$(uname)-$(uname -m).sh" && exec $SHELL
-conda config --set auto_activate_base false
-```
-
-**2. 클론** (colcon 워크스페이스 안으로)
-
-```bash
-mkdir -p ~/unicorn_ws/src && cd ~/unicorn_ws/src
-git clone --recursive -b sim_deploy_ros2 https://github.com/Brojoon-10/unicorn-racing-stack.git
-cd unicorn-racing-stack
-```
-
-**3. 설치** — 스크립트 하나로 conda 환경 생성, `unicorn` alias 등록, pip 패키지, colcon 빌드까지 합니다.
-
-```bash
-./setup_conda_sim.sh
-```
-
-**4. 실행** — 새 터미널에서:
-
-```bash
-unicorn                                        # 환경 진입 (conda + DDS + 워크스페이스)
-ros2 launch stack_master sim_race.launch.xml
-```
-
-<details>
-<summary>같은 과정을 수동으로</summary>
-
-```bash
-git submodule update --init --recursive
-conda env create -f environment.yml
-echo "alias unicorn='source $(pwd)/unicorn.sh'" >> ~/.bashrc
-source unicorn.sh
-pip install -r requirements.txt
-pip install -e ./race_utils/unicorn_gym/f1tenth_gym
-pip install --no-build-isolation -e ./race_utils/raycaster/range_libc/pywrapper
-pip install "git+https://github.com/ForzaETH/CCMA.git"
-pip uninstall -y quadprog && conda install -y --force-reinstall -c conda-forge quadprog=0.1.13   # 반드시 마지막
-cbuild
-```
-</details>
-</details>
-
-<details>
-<summary><b>B. Docker 설치 (VS Code Dev Container)</b></summary>
+<summary><b>A. Docker 설치 (VS Code Dev Container)</b></summary>
 
 **0. 준비** — [VS Code](https://code.visualstudio.com/) +
 [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) 확장, 그리고 Docker.
@@ -122,6 +72,56 @@ docker compose -f .docker/docker-compose.yml run --rm smoke     # 자동 테스�
 xhost +local:                                                   # Linux, 세션마다 한 번
 docker compose -f .docker/docker-compose.yml run --rm sim       # 시뮬 실행 (MAP=f 로 맵 변경)
 docker compose -f .docker/docker-compose.yml run --rm shell     # 셸
+```
+</details>
+</details>
+
+<details>
+<summary><b>B. conda 설치 (<code>unicorn</code> 환경)</b></summary>
+
+**1. conda** — 이미 있으면 건너뜁니다.
+
+```bash
+curl -L -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
+bash "Miniforge3-$(uname)-$(uname -m).sh" && exec $SHELL
+conda config --set auto_activate_base false
+```
+
+**2. 클론** (colcon 워크스페이스 안으로)
+
+```bash
+mkdir -p ~/unicorn_ws/src && cd ~/unicorn_ws/src
+git clone --recursive -b sim_deploy_ros2 https://github.com/Brojoon-10/unicorn-racing-stack.git
+cd unicorn-racing-stack
+```
+
+**3. 설치** — 스크립트 하나로 conda 환경 생성, `unicorn` alias 등록, pip 패키지, colcon 빌드까지 합니다.
+
+```bash
+./setup_conda_sim.sh
+```
+
+**4. 실행** — 새 터미널에서:
+
+```bash
+unicorn                                        # 환경 진입 (conda + DDS + 워크스페이스)
+ros2 launch stack_master sim_race.launch.xml
+```
+
+<details>
+<summary>같은 과정을 수동으로</summary>
+
+```bash
+git submodule update --init --recursive
+conda env create -f environment.yml
+echo "alias unicorn='source $(pwd)/unicorn.sh'" >> ~/.bashrc
+source unicorn.sh
+pip install -r requirements.txt
+pip install -e ./race_utils/unicorn_gym/f1tenth_gym
+pip install --no-build-isolation -e ./race_utils/raycaster/range_libc/pywrapper
+pip install "git+https://github.com/ForzaETH/CCMA.git"
+pip uninstall -y quadprog && conda install -y --force-reinstall -c conda-forge quadprog=0.1.13   # 반드시 마지막
+cbuild
 ```
 </details>
 </details>
