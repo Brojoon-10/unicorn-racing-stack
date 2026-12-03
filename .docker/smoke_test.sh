@@ -58,6 +58,7 @@ run_one() {  # name pkg launch [args...]
 
   echo "----- $name: ros2 launch $* -----"
   ros2 launch "$@" > "$OUT/${name}.log" 2>&1 &
+  disown $!   # no "Killed" job noise when stop_all tears the graph down
   local up=0
   for _ in $(seq 1 "$WAIT_UP"); do
     ros2 topic list 2>/dev/null | grep -q '^/scan$' && { up=1; break; }
