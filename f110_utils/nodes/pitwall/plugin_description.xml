@@ -1,0 +1,13 @@
+<library path="lib/libpitwall_panel">
+  <class
+    name="pitwall/PitwallPanel"
+    type="pitwall::PitwallPanel"
+    base_class_type="rviz::Panel">
+    <description>
+      pitwall panel: state banner (colour = state machine state), a live telemetry
+      feed of events published by any node via pitwall.event(...), and virtual
+      obstacle controls (remove opponent, clear static obstacles, opponent drive
+      mode / lidar, injection seam, opponent speed, ego joy/keyboard source).
+    </description>
+  </class>
+</library>

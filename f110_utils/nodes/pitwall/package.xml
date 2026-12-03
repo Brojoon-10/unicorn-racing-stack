@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>pitwall</name>
+  <version>0.0.1</version>
+  <description>
+    pitwall for the UNICORN stack (ROS 1): an RViz panel (state banner, live
+    telemetry feed, virtual-opponent / virtual-obstacle controls) plus one-line
+    telemetry logging (pitwall.log / pitwall::log -> /pitwall/*, published only
+    while something subscribes) and a rosbag recorder launch.
+  </description>
+  <maintainer email="kwonc@unist.ac.kr">js</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <depend>roscpp</depend>
+  <depend>rospy</depend>
+  <depend>std_msgs</depend>
+  <depend>rviz</depend>
+  <depend>pluginlib</depend>
+
+  <build_depend>qtbase5-dev</build_depend>
+  <exec_depend>libqt5-core</exec_depend>
+  <exec_depend>libqt5-widgets</exec_depend>
+  <exec_depend>rosbag</exec_depend>
+
+  <export>
+    <rviz plugin="${prefix}/plugin_description.xml"/>
+  </export>
+</package>

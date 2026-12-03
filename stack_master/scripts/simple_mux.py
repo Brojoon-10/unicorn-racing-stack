@@ -5,6 +5,7 @@ from geometry_msgs.msg import PoseStamped, PoseWithCovarianceStamped
 from nav_msgs.msg import Odometry
 from std_msgs.msg import Float64
 from sensor_msgs.msg import Joy
+from std_msgs.msg import Bool
 from ackermann_msgs.msg import AckermannDriveStamped    
 from copy import deepcopy
 class SimpleMuxNode:
@@ -57,6 +58,12 @@ class SimpleMuxNode:
         # rospy.Subscriber("/car_state/odom", Odometry, self.odom_callback)
         
         rospy.Subscriber(self.joy_topic, Joy, self.joy_callback)
+        # Ego human-drive input source, picked on the pitwall panel
+        # (/ego/use_keyboard: False = physical pad on joy_topic, True = keyboard_joy_node
+        # on /joy_keyboard). Only one source is honoured at a time.
+        self.use_keyboard = bool(rospy.get_param("/vesc/use_keyboard", False))
+        rospy.Subscriber(rospy.get_param("/vesc/keyboard_joy_topic", "/joy_keyboard"), Joy, self.joy_keyboard_callback)
+        rospy.Subscriber(rospy.get_param("/vesc/ego_control_topic", "/ego/use_keyboard"), Bool, self.ego_control_callback)
         
         self.drive_pub = rospy.Publisher(self.out_topic, AckermannDriveStamped, queue_size=10)
         self.current_pub = rospy.Publisher("/vesc/commands/motor/current", Float64, queue_size=10)
@@ -114,7 +121,21 @@ class SimpleMuxNode:
     def odom_callback(self, msg):
         self.cur_v = msg.twist.twist.linear.x
 
+    def ego_control_callback(self, msg):
+        self.use_keyboard = bool(msg.data)
+        rospy.loginfo("[simple_mux] ego control source: %s", "keyboard" if self.use_keyboard else "joy")
+
     def joy_callback(self, msg):
+        # physical pad: honoured only while it is the selected source
+        if not self.use_keyboard:
+            self.handle_joy(msg)
+
+    def joy_keyboard_callback(self, msg):
+        # keyboard_joy_node: honoured only while keyboard is the selected source
+        if self.use_keyboard:
+            self.handle_joy(msg)
+
+    def handle_joy(self, msg):
         # prev_host = deepcopy(self.current_host)
         use_human_drive = msg.buttons[4]
         use_controller = msg.buttons[5]

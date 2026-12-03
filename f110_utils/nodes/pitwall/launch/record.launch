@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!--
+  pitwall recorder (ROS 1):
+    roslaunch pitwall record.launch                                   # -> ~/pitwall_<stamp>.bag
+    roslaunch pitwall record.launch prefix:=/data/runs/lap03 topic_regex:="/pitwall/.*|/scan|/car_state/odom"
+    roslaunch pitwall record.launch live:=true                        # + foxglove_bridge (optional pkg)
+
+  Captures every /pitwall/* topic (plus whatever topic_regex adds) into one bag;
+  Ctrl-C lets rosbag finalize the file. pitwall_monitor logs the recorder's own
+  CPU/RSS into the same bag (/pitwall/monitor/*).
+-->
+<launch>
+  <arg name="prefix"      default="$(env HOME)/pitwall" doc="bag name prefix (directory must exist); a timestamp is appended"/>
+  <arg name="topic_regex" default="/pitwall/.*"         doc="topics to capture, e.g. '/pitwall/.*|/scan'"/>
+  <arg name="live"        default="false"               doc="also start foxglove_bridge (ros-noetic-foxglove-bridge)"/>
+  <arg name="bridge_port" default="8765"/>
+
+  <node pkg="rosbag" type="record" name="pitwall_recorder" output="screen"
+        args="-o $(arg prefix) -e '$(arg topic_regex)'"/>
+
+  <node pkg="pitwall" type="monitor_node.py" name="pitwall_monitor" output="screen">
+    <param name="watch_cmdline" value="rosbag/record"/>
+  </node>
+
+  <node if="$(arg live)" pkg="foxglove_bridge" type="foxglove_bridge" name="foxglove_bridge" output="screen">
+    <param name="port" value="$(arg bridge_port)"/>
+    <param name="address" value="0.0.0.0"/>
+  </node>
+</launch>

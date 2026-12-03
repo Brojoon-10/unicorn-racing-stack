@@ -1,11 +1,13 @@
 <!-- -*- mode: XML -*- -->
 <launch>
   <arg name="racecar_version" default="$(env CAR_NAME)"  doc="Physical racecar used. Possible values: UNICORNx" />
+  <arg name="virtual" default="false" doc="virtual perception on: lidar publishes /scan_raw, virtual_perception/scan_overlay owns /scan" />
 
   <!-- LIDAR -->
   <arg name="lidar_config" default="$(find stack_master)/config/$(arg racecar_version)/devices/lidar.yaml" />
   <node pkg="urg_node" type="urg_node" name="laser_node">
     <rosparam file="$(arg lidar_config)" command="load" />
+    <remap if="$(arg virtual)" from="scan" to="/scan_raw" />
   </node>
 
   <!-- IMU -->

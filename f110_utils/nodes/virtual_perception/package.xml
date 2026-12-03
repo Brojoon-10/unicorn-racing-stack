@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>virtual_perception</name>
+  <version>0.1.0</version>
+  <description>
+    Virtual opponent + static obstacles injected into a real OR simulated perception
+    stack (ROS 1 port of the jazzy virtual_perception package): opponent_vehicle,
+    opponent_controller (manual / path / FTG), static_obstacle_manager, and the two
+    injection seams scan_overlay (LiDAR merge: /scan_raw -> /scan) and
+    tracking_merger (/tracking/obstacles_raw + virtual -> /tracking/obstacles).
+  </description>
+  <maintainer email="shineejoon@unist.ac.kr">HMCL</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+  <build_depend>rospy</build_depend>
+
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>visualization_msgs</exec_depend>
+  <exec_depend>ackermann_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>f110_msgs</exec_depend>
+  <exec_depend>frenet_conversion</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>python3-pil</exec_depend>
+</package>

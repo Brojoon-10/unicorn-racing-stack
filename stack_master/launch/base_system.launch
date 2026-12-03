@@ -13,10 +13,16 @@
   <arg name="scanalign" default="False"
     doc="Whether to launch the scan-align node that calculates localization accuracy." />
   <arg name="use_vesc_imu" default="False" doc="whether use built-in vesc imu or microstrain" />
+  <arg name="virtual" default="$(arg sim)"
+    doc="Virtual perception (pitwall practice): virtual opponent + static obstacles injected into /scan (overlay) or /tracking/obstacles (merge). Default: on in sim, off on the car." />
 
   <param name="racecar_version" value="$(arg racecar_version)" />
   <param name="map" value="$(arg map)" />
   <param name="sim" value="$(arg sim)" />
+  <!-- read by perception/multi_tracking.py: with virtual perception on, tracking
+       publishes *_raw and virtual_perception/tracking_merger owns /tracking/obstacles -->
+  <param name="/virtual_perception/tracking_out"
+         value="$(eval '/tracking/obstacles_raw' if arg('virtual') else '/tracking/obstacles')" />
 
   <group unless="$(arg sim)">
     <!-- launch Low_level, with State Estimator(Cartographer, PF, Robot Localization) -->
@@ -25,6 +31,7 @@
       <arg name="map" value="$(arg map)" />
       <arg name="SE" value="$(arg SE)" />
       <arg name="use_vesc_imu" value="$(arg use_vesc_imu)" />
+      <arg name="virtual" value="$(arg virtual)" />
     </include>
 
     <!-- Launch republisher -->
@@ -52,11 +59,19 @@
       <arg name="map" value="$(arg map)" />
       <arg name="racecar_version" value="$(arg racecar_version)" />
       <arg name="tire_model" value="$(arg tire_model)" />
+      <arg name="virtual" value="$(arg virtual)" />
     </include>
 
     <!-- republishes car state odom in frenet frame -->
     <include file="$(find frenet_odom_republisher)/launch/frenet_odom_republisher.launch" />
   </group>
+
+  <!-- virtual perception: opponent (spawn with the RViz "Spawn Opponent" tool), static
+       obstacles ("Place Obstacle" tool), scan_overlay /scan_raw -> /scan, tracking_merger.
+       The scan producer (f110 simulator / urg driver) is moved to /scan_raw when virtual. -->
+  <include if="$(arg virtual)" file="$(find virtual_perception)/launch/virtual_perception.launch">
+    <arg name="map_path" value="$(find stack_master)/maps/$(arg map)/$(arg map).yaml" />
+  </include>
 
   <!-- analyses and publishes lap times and lateral errors -->
   <node name="lap_analyser" pkg="lap_analyser" type="lap_analyser.py" output="screen">

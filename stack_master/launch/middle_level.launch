@@ -7,12 +7,14 @@
     doc="Localization algorithm to use. carto_only, carto_PF, carto_icp, PF_carto, PF_vesc, " />
   <arg name="use_vesc_imu" default="False" doc="whether use built-in vesc imu or microstrain" />
   <arg name="low_level" default="true" doc="whether execute low level" />
+  <arg name="virtual" default="false" doc="virtual perception on: lidar driver publishes /scan_raw (scan_overlay owns /scan)" />
   <param name="racecar_version" value="$(arg racecar_version)" />
 
   <!-- launch vesc driver, cartographer, mux, tf_transformer... - complete base -->
   <group if="$(arg low_level)">
     <include file="$(find stack_master)/launch/low_level.launch">
       <arg name="racecar_version" value="$(arg racecar_version)" />
+      <arg name="virtual" value="$(arg virtual)" />
     </include>
   </group>
 

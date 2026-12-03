@@ -310,7 +310,10 @@ class StaticDynamic:
 
         # --- Publisher ---
         self.static_dynamic_marker_pub = rospy.Publisher('/tracking/static_dynamic_marker_pub', MarkerArray, queue_size=5)
-        self.estimated_obstacles_pub = rospy.Publisher('/tracking/obstacles', ObstacleArray, queue_size=5)
+        # With virtual perception on, base_system sets this to /tracking/obstacles_raw and
+        # virtual_perception/tracking_merger owns /tracking/obstacles (real + virtual).
+        tracking_out = rospy.get_param('/virtual_perception/tracking_out', '/tracking/obstacles')
+        self.estimated_obstacles_pub = rospy.Publisher(tracking_out, ObstacleArray, queue_size=5)
         self.raw_opponent_pub = rospy.Publisher('/tracking/raw_obstacles', ObstacleArray, queue_size=5)
         if self.measuring:
             self.latency_pub = rospy.Publisher('/tracking/latency', Float32, queue_size=10)

@@ -7,3 +7,6 @@
 [submodule "state_estimation/particle_filter_python3"]
 	path = state_estimation/particle_filter_python3
 	url = https://github.com/jsryu118/particle_filter_python3.git
+[submodule "f110_utils/libs/raycaster"]
+	path = f110_utils/libs/raycaster
+	url = https://github.com/jeongsang-ryu/2D-RayCaster.git

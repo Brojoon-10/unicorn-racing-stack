@@ -1,0 +1,54 @@
+<?xml version="1.0"?>
+<!--
+  virtual_perception (ROS 1) — inject virtual objects (opponent + static
+  obstacles) into a real OR simulated perception stack, for practice.
+  Two man-in-the-middle seams, picked at runtime by /vp/inject_mode:
+    - overlay : scan_overlay    /scan_raw -> /scan with virtual boxes (LiDAR merging)
+    - merge   : tracking_merger /tracking/obstacles_raw + virtual -> /tracking/obstacles
+  tracking_merger always runs and always passes real tracking through.
+
+  Normally included by stack_master/launch/base_system.launch (virtual:=true;
+  the default in sim),
+  which also moves the scan producer (f110 simulator / urg driver) to /scan_raw
+  and tells multi_tracking to publish /tracking/obstacles_raw.
+
+  Spawn the opponent with the RViz "Spawn Opponent" tool (/goal_pose),
+  drop static obstacles with "Place Obstacle" (/vp/clicked_point),
+  and switch the opponent driver / seam from the pitwall panel.
+-->
+<launch>
+  <arg name="map_path"       default=""                 doc="map yaml; centerline.csv next to it is the opponent path fallback"/>
+  <arg name="ego_odom_topic" default="/car_state/odom"/>
+  <arg name="scan_in"        default="/scan_raw"/>
+  <arg name="scan_out"       default="/scan"/>
+  <arg name="start_with_opp" default="false"/>
+  <arg name="mode"           default="manual"           doc="opponent driver: manual | path | ftg"/>
+  <arg name="inject_mode"    default="overlay"          doc="overlay | merge"/>
+  <arg name="click_topic"    default="/vp/clicked_point"/>
+
+  <node pkg="virtual_perception" type="opponent_vehicle.py" name="opponent_vehicle" output="screen">
+    <param name="map_path"       value="$(arg map_path)"/>
+    <param name="ego_odom_topic" value="$(arg ego_odom_topic)"/>
+    <param name="start_with_opp" value="$(arg start_with_opp)"/>
+  </node>
+
+  <node pkg="virtual_perception" type="opponent_controller.py" name="opponent_controller" output="screen">
+    <param name="map_path" value="$(arg map_path)"/>
+    <param name="mode"     value="$(arg mode)"/>
+  </node>
+
+  <node pkg="virtual_perception" type="static_obstacle_manager.py" name="static_obstacle_manager" output="screen">
+    <param name="click_topic" value="$(arg click_topic)"/>
+  </node>
+
+  <node pkg="virtual_perception" type="scan_overlay.py" name="scan_overlay" output="screen">
+    <param name="in_topic"       value="$(arg scan_in)"/>
+    <param name="out_topic"      value="$(arg scan_out)"/>
+    <param name="ego_odom_topic" value="$(arg ego_odom_topic)"/>
+    <param name="inject_mode"    value="$(arg inject_mode)"/>
+  </node>
+
+  <node pkg="virtual_perception" type="tracking_merger.py" name="tracking_merger" output="screen">
+    <param name="inject_mode" value="$(arg inject_mode)"/>
+  </node>
+</launch>
