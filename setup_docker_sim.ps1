@@ -49,11 +49,9 @@ if ($LASTEXITCODE -ne 0) {
 Say "git submodules"
 git -C $Repo submodule update --init --recursive
 if ($LASTEXITCODE -ne 0) { exit 1 }
-$probe = Join-Path $Repo '.docker\entrypoint.sh'
-if ([IO.File]::ReadAllText($probe).Contains("`r`n")) {
-    Write-Host "WARNING: scripts have Windows (CRLF) line endings. Re-clone with:" -ForegroundColor Yellow
-    Write-Host "    git clone --recursive --config core.autocrlf=false -b sim_deploy_ros2 https://github.com/Brojoon-10/unicorn-racing-stack.git"
-}
+# Windows git checks the submodules out with CRLF (the main repo is LF via .gitattributes);
+# re-check them out with LF so the scripts run in Linux and git shows no changes.
+git -C $Repo submodule foreach --quiet --recursive "git config core.autocrlf false && git checkout -q -- ."
 
 # --- 2. image ---------------------------------------------------------------------
 Say "building image unicorn-sim:jazzy (first time ~15-20 min, then cached)"

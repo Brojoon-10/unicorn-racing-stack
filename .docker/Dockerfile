@@ -53,12 +53,14 @@ RUN if [ ! -f ${REPO}/race_utils/unicorn_gym/f1tenth_gym/setup.py ] || \
     fi
 
 # 3) pip layer — same as setup_conda_sim.sh step 4 (requirements, gym core,
-#    range_libc, CCMA) ...
+#    range_libc, CCMA) ... except range_libc is a regular install: its compiled
+#    module then lives in site-packages, not in the source tree that the dev
+#    container mounts over /ws/src (an editable install would be hidden by it).
 WORKDIR ${REPO}
 RUN . /opt/conda/etc/profile.d/conda.sh && conda activate unicorn && \
     pip install --no-cache-dir -r requirements.txt && \
     pip install --no-cache-dir -e ./race_utils/unicorn_gym/f1tenth_gym && \
-    pip install --no-cache-dir --no-build-isolation -e ./race_utils/raycaster/range_libc/pywrapper && \
+    pip install --no-cache-dir --no-build-isolation ./race_utils/raycaster/range_libc/pywrapper && \
     pip install --no-cache-dir "git+https://github.com/ForzaETH/CCMA.git"
 # ... then the quadprog swap (step 5: trajectory_planning_helpers re-pulls the
 # broken PyPI wheel) and a hard import check of every runtime python dep.

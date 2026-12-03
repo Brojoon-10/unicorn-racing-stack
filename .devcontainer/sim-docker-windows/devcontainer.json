@@ -26,9 +26,10 @@
         "source=/run/desktop/mnt/host/wslg/.X11-unix,target=/tmp/.X11-unix,type=bind",
         "source=/run/desktop/mnt/host/wslg,target=/mnt/wslg,type=bind"
     ],
-    // A Windows checkout has CRLF line endings in the submodules, which break #! lines
-    // of the mounted scripts. Convert them to LF (git sees no change).
-    "postCreateCommand": "find /ws/src/unicorn-racing-stack -type f \\( -name '*.sh' -o -name '*.bash' -o -name '*.py' \\) -not -path '*/.git/*' -exec sed -i 's/\\r$//' {} +",
+    // A Windows checkout has CRLF line endings in the submodules (the main repo is LF via
+    // .gitattributes), which break #! lines of the mounted scripts and show up as changes.
+    // Re-check the submodules out with LF (git then sees no change, also on Windows).
+    "postCreateCommand": "git config --global --add safe.directory '*' && git submodule foreach --quiet --recursive 'git config core.autocrlf false && git checkout -q -- .'",
     "customizations": {
         "vscode": {
             "extensions": [
