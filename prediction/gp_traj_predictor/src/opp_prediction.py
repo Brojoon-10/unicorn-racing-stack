@@ -313,7 +313,11 @@ class OppTrajPredictor(PredictionNode):
         self.get_logger().info('[Opp. Pred.] Opponent Predictor ready!')
 
         while rclpy.ok():
-            rclpy.spin_once(self, timeout_sec=0.0)
+            # Handle EVERY callback that is ready (spin_once handles only one): with one
+            # callback per 10 Hz cycle the /tracking/obstacles queue backs up and the
+            # opponent pose used below is ~130 ms old (measured; ~20 ms when drained).
+            for _ in range(50):
+                rclpy.spin_once(self, timeout_sec=0.0)
 
             opponent_pos_copy = copy.deepcopy(self.opponent_pos)
 
